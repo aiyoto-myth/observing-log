@@ -399,7 +399,7 @@ var FREE_N = 10;          // Caldwell / Herschel 400: objects you can check and 
 /* 11-25 (attack fix #6, user approved): gift codes are checked by app-bizz-api; their fingerprints are no longer in this
    page, so they can't be cracked offline. giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
 var GIFT_OK = {};
-function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ return r.json(); }).then(function(j){ GIFT_OK[h] = !!(j && j.ok && j.valid); return GIFT_OK[h]; }, function(){ return false; }); }
+function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }   // rejects when the check itself failed: that is not "wrong code"
 var GIFT = { indexOf: function(h){ return GIFT_OK[h] ? 0 : -1; }, some: function(){ return true; }, length: 1 };
 var GC_CODE = 'observinglog';   // GoatCounter site (11-24, same account as Family Formals)
 var KEY = 'olog.v1', PROKEY = 'olog.pro', NIGHTKEY = 'olog.night';
@@ -528,10 +528,19 @@ var UNREADABLE = false;
 } })();
 var REAL = clean(lsGet(KEY, null));
 var S = REAL, EXAMPLE = false;
+/* print name, club and the other settings: the side that changed since we last looked wins (a second tab must not put an old name back) */
+var PREFS = ['name','club','addr','email','phone','sendTo','prOff','prTodo','prDone','last'], BASE = {};
+function setBase(st){ PREFS.forEach(function(k){ BASE[k] = JSON.stringify(st[k]); }); }
+setBase(REAL);
 function stamp(o){ return Math.max(o.edited||0, o.ts||0); }
 /* merge what another tab (or the installed app) saved into mine: newest version of each entry wins, deletions stick */
 function mergeDisk(mine){
-  var disk = clean(lsGet(KEY, null)), dead = {}, by = {};
+  var raw = lsGet(KEY, null), disk = clean(raw), dead = {}, by = {};
+  if(raw) PREFS.forEach(function(k){
+    var d = JSON.stringify(disk[k]); if(d === BASE[k]) return;
+    if(JSON.stringify(mine[k]) === BASE[k]) mine[k] = disk[k];
+    BASE[k] = d;
+  });
   mine.del.concat(disk.del).forEach(function(x){ dead[x.id] = Math.max(dead[x.id] || 0, x.at); });
   disk.obs.concat(mine.obs).forEach(function(o){ if(dead[o.id] && stamp(o) <= dead[o.id]) return; var h = by[o.id]; if(!h || stamp(o) >= stamp(h)) by[o.id] = o; });
   var ids = {}; mine.obs.forEach(function(o){ ids[o.id] = 1; });
@@ -548,15 +557,24 @@ var SAVE_FAIL = false;
 function save(){
   if(EXAMPLE) return;
   mergeDisk(REAL); S = REAL; REAL.visitAt = Date.now();
-  var ok = lsSet(KEY, REAL);
+  var ok = lsSet(KEY, REAL); if(ok) setBase(REAL);
   if(ok !== SAVE_FAIL) return;
   SAVE_FAIL = !ok; var w = $('saveWarn'); if(w) w.hidden = ok;
 }
 window.addEventListener('storage', function(e){
+  if(e.key===PROKEY){ PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO!=='object') PRO = {}; redraw(); return; }
   if(e.key!==KEY || EXAMPLE) return;
-  mergeDisk(REAL); S = REAL;
-  if(!$('dlgLog').open) renderAll();
+  mergeDisk(REAL); S = REAL; redraw();
 });
+/* draw what the other tab changed, but not under someone who is typing: wait until they leave the box or close the entry */
+var LATE = false;
+function redraw(left){
+  var a = document.activeElement, box = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|file)$/.test(a.type);
+  if($('dlgLog').open || (box && (!left || a.id==='proKey'))){ LATE = true; return; }
+  LATE = false; var pk = $('proKey'), v = pk ? pk.value : ''; renderAll(); if(v && $('proKey')) $('proKey').value = v;
+}
+document.addEventListener('focusout', function(){ if(LATE) setTimeout(function(){ if(LATE) redraw(true); }, 150); });   // after the click that took them out of the box
+$('dlgLog').addEventListener('close', function(){ if(LATE) redraw(true); });
 var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO!=='object') PRO = {};
 function isPro(){ return (typeof PRO.email==='string' && PRO.email.indexOf('@') > 0) || (typeof PRO.gift==='string' && PRO.gift.length >= 12 && GIFT.some(function(h){ return h.indexOf(PRO.gift)===0; })); }
 function freeFor(p, k){ var it = itemOf(p, k); return !!it && S.free[p.id].indexOf(it.k) >= 0; }
@@ -1088,11 +1106,12 @@ function unlock(){
   if(!v){ inp.focus(); note.textContent = 'Enter your purchase email or gift code.'; return; }
   if(v.indexOf('@') < 0){
     var code = v.toUpperCase().replace(/\s+/g,'');
+    if(!window.crypto || !crypto.subtle){ note.textContent = 'This browser can’t check codes. Try another browser.'; return; }
     note.textContent = 'Checking…';
     sha256hex(code).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
       if(GIFT.indexOf(hx) >= 0){ PRO = {gift:hx.slice(0,12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0,8)); renderAll(); say('Pro unlocked'); }
       else note.textContent = 'That code didn’t work. Check it against your email, letter for letter.';
-    }, function(){ note.textContent = 'This browser can’t check codes. Try another browser.'; });
+    }).catch(function(){ note.textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes, with a connection.'; });
     return;
   }
   var em = v.toLowerCase();
