@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Messier, Caldwell &amp; Herschel 400 Observing Log (Astronomical League) | Observing Log</title>
 <meta name="description" content="Free observing log for the Astronomical League Messier, Binocular Messier, Caldwell and Herschel 400 programs. Checks every entry against the program's rules, shows what's left and what's up tonight, prints the log your club signs. Red night mode, works offline, no sign-up.">
