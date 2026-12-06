@@ -520,6 +520,42 @@ function track(name, tries){
 }
 function gcSend(path, tries){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: path, title: path, event: true}); else if(GC_CODE && (tries||0) < 20) setTimeout(function(){ gcSend(path, (tries||0) + 1); }, 500); }catch(e){} }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* ---------- unified funnel events (12-06, marketing/FUNNEL_STANDARD.md; added on top, the events above are unchanged) ----------
+   u-start / u-result / u-export / u-wall / u-return / u-size-<tier>, each at most once per tab, each also sent as <event>.mail (this tab came
+   in on a letter's ?via=mail… code, pass-on -s codes too) or <event>.web. Self-tests (?via=selftest*) send only <event>.selftest*.
+   Never from the example log. u-size counts the different objects in the visitor's own log (the free line counts objects too).
+   These go through their own queue, one hit every 900 ms (GoatCounter drops more than ~4/s per visitor). */
+var U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'], U_DONE = {}, UQ = [], UQB = false, UQ_TRIES = 0, UQ_READY = 0;
+var U_EV = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return'].concat(U_TIERS.map(function(t){ return 'u-size-' + t; }));
+function uSend(path){ UQ.push(path); uDrain(); }
+function uDrain(){
+  if(UQB || !UQ.length || !GC_CODE) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ if(UQ_TRIES++ < 60){ UQB = true; setTimeout(function(){ UQB = false; uDrain(); }, 500); } return; }
+  if(!UQ_READY) UQ_READY = Date.now();
+  UQB = true; setTimeout(function(){
+    var n = UQ.shift(); try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+    UQB = false; uDrain();
+  }, Math.max(900, 1500 - (Date.now() - UQ_READY)));
+}
+function uTrack(name){
+  if(U_DONE[name]) return; U_DONE[name] = 1;
+  try{
+    if(SRC.indexOf('selftest') === 0){ uSend(name + '.' + SRC); return; }
+    uSend(name); uSend(name + '.' + (/^mail/.test(SRC) ? 'mail' : 'web'));
+  }catch(e){}
+}
+function uTier(n){ return n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1; }
+function uSize(n){   // every tier from the last one sent in this browser up to this one, once each (so u-size-X counts browsers that ever reached X)
+  var t = uTier(n), had = lsGet('olog.u.size', -1); if(typeof had !== 'number') had = -1;
+  for(var i = had + 1; i <= t; i++) uTrack('u-size-' + U_TIERS[i]);
+  if(t > had) lsSet('olog.u.size', t);
+}
+function uDay(){ return new Date().toISOString().slice(0, 10); }
+function uOwn(){ if(EXAMPLE) return; uTrack('u-start'); if(!lsGet('olog.u.day', '')) lsSet('olog.u.day', uDay()); }   // the day their own log was first touched, for u-return
+function uObjects(){ var k = {}; REAL.obs.forEach(function(o){ k[o.k] = 1; }); return Object.keys(k).length; }
+function uSizeNow(){ var n = uObjects(); if(n) uSize(n); return n; }
+/* u-result: their first entry with every field the League asks for on a list that has the object (an entry they could hand in) */
+function uComplete(o){ return PROGS.some(function(p){ return onList(p, o.k) && eligible(p, o) && !missing(p, o).length; }); }
 
 /* ---------- state ---------- */
 var UNREADABLE = false;
@@ -887,6 +923,7 @@ function saveEntry(){
   });
   if(wall && !EXAMPLE && !S.ev.wall){ S.ev.wall = Date.now(); track('pro-wall'); }
   save(); closeDlg($('dlgLog')); renderAll();
+  if(!EXAMPLE){ uOwn(); uSizeNow(); if(uComplete(o)) uTrack('u-result'); if(wall) uTrack('u-wall'); }   // 12-06 unified funnel
   say((wasEdit ? 'Entry updated: ' : 'Logged ') + mainLab(o.k));
   return true;
 }
@@ -1036,11 +1073,12 @@ document.addEventListener('click', function(e){
       $('printArea').innerHTML = printHtml(p);
       $('prNote').textContent = LAST_LOCK ? LAST_LOCK + ' logged ' + p.name + ' objects are past the free ' + FREE_N + ' and aren\u2019t in this print. Unlock Pro to include them.' : '';
       if(!EXAMPLE) track('print');
+      if(!EXAMPLE){ uTrack('u-export'); if(LAST_LOCK) uTrack('u-wall'); }   // 12-06 unified funnel
       window.print(); return;
     }
     case 'btnCsv':
       if(!S.obs.length){ $('prNote').textContent = 'Nothing logged yet.'; return; }
-      download('observing-log.csv', '﻿' + csvAll(), 'text/csv'); if(!EXAMPLE) track('csv'); return;
+      download('observing-log.csv', '﻿' + csvAll(), 'text/csv'); if(!EXAMPLE) track('csv'); if(!EXAMPLE) uTrack('u-export'); return;
     case 'btnBackup': case 'btnBackup2': case 'btnBackup3':
       if(EXAMPLE){ $('bkNote').textContent = 'This is the example log. Clear it first to back up your own.'; return; }
       download('observing-log-backup-' + today() + '.json', JSON.stringify({app:'observing-log', v:1, saved:new Date().toISOString(), obs:S.obs, orph:S.orph, last:S.last, name:S.name, club:S.club}), 'application/json');
@@ -1049,6 +1087,7 @@ document.addEventListener('click', function(e){
   }
 });
 $('logForm').addEventListener('submit', function(e){ e.preventDefault(); saveEntry(); });
+$('logForm').addEventListener('input', function(){ if(!EXAMPLE && !U_DONE['u-start']) uOwn(); });   // 12-06 unified funnel: typing their own entry
 ['fDate','fTime','fAp','fPw','fDesc','fLat','fLon','fName'].forEach(function(id){ $(id).addEventListener('input', liveCheck); });
 /* binoculars: "10x50" already says the power; fill it while the power box is empty or was filled this way */
 var AUTO_PW = '';
@@ -1095,6 +1134,7 @@ $('restoreFile').addEventListener('change', function(){
       if(add && !S.started) S.started = Date.now();
       if(S.obs.length >= 5) S.ev.obs5 = S.ev.obs5 || Date.now();   /* restored logs don't count as reaching 5 entries here */
       save(); renderAll();
+      if(uSizeNow()) uOwn();   // 12-06 unified funnel: a backup they opened is their own data
       $('bkNote').textContent = (add || upd) ? ('Added ' + add + ', updated ' + upd + ' from the backup.') : 'Every entry in that file is already here, in the same or a newer version.';
     }catch(e){ $('bkNote').textContent = 'That file isn’t an Observing Log backup.'; }
   };
@@ -1148,6 +1188,7 @@ function setNight(on, keep){
 }
 
 window.__olog = {altitude:altitude, lstHours:lstHours, search:search, missing:missing, PBY:PBY, fmtUT:fmtUT, parseCoord:parseCoord, csvCell:csvCell, onList:onList, sunAltitude:function(){ return sunAltitude.apply(null, arguments); }};   // read-only hooks for tests/test_app.py
+window.__ologU = {pending: function(){ return UQ.length + (UQB ? 1 : 0); }};   // 12-06: for tests/test_funnel_u.py
 /* ---------- start ---------- */
 setNight(NIGHT);
 renderAll();
@@ -1165,6 +1206,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   }
   if(via==='selftest' && q.get('fire')==='all'){
     Object.keys(FUNNEL_EV).concat(['night-on', 'p-00', 'gift-00000000']).forEach(function(n, i){ setTimeout(function(){ gcSend(n + '.selftest'); }, 2500*i); });   /* GoatCounter drops bursts */
+    U_EV.forEach(function(n){ uTrack(n); });   // 12-06 unified funnel
   }
   if(af && FRESH_VIA) track('aff-' + af);
   /* a real returning observer: has entries and was last here more than 6 hours ago */
@@ -1172,6 +1214,8 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
     track('return-visit');                                                   /* every later night */
     if(!REAL.ev.ret){ REAL.ev.ret = Date.now(); track('returned'); }       /* once per person: the number ol-return divides by tool-start */
   }
+  /* 12-06 unified funnel: their own log saved on an earlier day (or before these events existed) is a return */
+  try{ if(REAL.obs.length && uSizeNow()){ var uD = lsGet('olog.u.day', ''); if(!uD){ uD = '0000-before-1206'; lsSet('olog.u.day', uD); } if(uD < uDay()) uTrack('u-return'); } }catch(e){}
   if(REAL.obs.length) save();
   try{ if(REAL.obs.length && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p && navigator.storage.persist) navigator.storage.persist(); }); }catch(e){}
   if(q.get('bought')==='1' && !isPro()){
