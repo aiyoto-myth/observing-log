@@ -392,10 +392,10 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
 /* ---------- config ---------- */
 var SITE = 'https://samsbench.com/observing-log/';
 var APP_KEY = 'observing-log';
-var CHECKOUT = 'https://whop.com/checkout/plan_0JmaNbmQ0CbvA';   // $9 one-time (user pick 11-24); with ?a=<affiliate>
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_mraPnDOTpbENTZC/';   // same plan, returns to samsbench.com/observing-log/?bought=1
+var CHECKOUT = 'https://whop.com/checkout/plan_fSmEVr3BGSiX9';   // 12-15 user: first month free, then $3 / 30 days (was $9 one-time plan_0JmaNbmQ0CbvA, now hidden; its buyers stay Pro); with ?a=<affiliate>
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_DtFo80XBo2pl0yx/';   // same plan, returns to samsbench.com/observing-log/?bought=1
 var VERIFY = 'https://app-bizz-api.whop.site/api/verify';
-var PRICE = '$9';
+var PRICE = '$3';
 var FREE_N = 10;          // Caldwell / Herschel 400: objects you can check and print before Pro
 /* 11-25 (attack fix #6, user approved): gift codes are checked by app-bizz-api; their fingerprints are no longer in this
    page, so they can't be cracked offline. giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
@@ -613,6 +613,17 @@ function redraw(left){
 document.addEventListener('focusout', function(){ if(LATE) setTimeout(function(){ if(LATE) redraw(true); }, 150); });   // after the click that took them out of the box
 $('dlgLog').addEventListener('close', function(){ if(LATE) redraw(true); });
 var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO!=='object') PRO = {};
+/* 12-15: Pro is now monthly, so an email unlock is re-checked once a week; a cancelled or lapsed plan stops being Pro.
+   A failed check (offline, server down) keeps Pro. Gift codes (club codes) are not re-checked here. */
+function recheckPro(){
+  if(!PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  try{ fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
+    }).catch(function(){}); }catch(e){}
+}
 function isPro(){ return (typeof PRO.email==='string' && PRO.email.indexOf('@') > 0) || (typeof PRO.gift==='string' && PRO.gift.length >= 12 && GIFT.some(function(h){ return h.indexOf(PRO.gift)===0; })); }
 function freeFor(p, k){ var it = itemOf(p, k); return !!it && S.free[p.id].indexOf(it.k) >= 0; }
 function freeLeft(p){ return FREE_N - S.free[p.id].length; }
@@ -751,7 +762,7 @@ function renderPro(){
     h = '<h3>Pro: every list, checked and printed</h3>'
       + '<p style="margin-top:0">Messier and Binocular Messier are free for good. Caldwell and Herschel 400 are free for your first ' + FREE_N + ' objects on each, so you can try them at the eyepiece.</p>'
       + '<p>Pro checks and prints all 109 Caldwell and all 400 Herschel objects. The Herschel 400 often takes years; Pro keeps every entry in shape the whole way. Lists you log on are always saved and in your backup file, Pro or not.</p>'
-      + (PRICE ? '<p><span class="price">' + esc(PRICE) + '</span> once. No subscription, no account.</p><div class="row"><a class="btn primary" data-buy href="' + esc(buyUrl()) + '" rel="noopener">Get Pro</a></div>' : '<p><b>Pro opens soon.</b> Got a gift code? Enter it below.</p>')
+      + (PRICE ? '<p><span class="price">' + esc(PRICE) + '</span> a month after a free first month. Cancel on Whop before the free month is up and you pay nothing.</p><div class="row"><a class="btn primary" data-buy href="' + esc(buyUrl()) + '" rel="noopener">Get Pro</a></div>' : '<p><b>Pro opens soon.</b> Got a gift code? Enter it below.</p>')
       + '<label class="f" for="proKey">Bought Pro or got a gift code?</label><div class="row" style="margin-top:0"><input type="text" id="proKey" placeholder="Purchase email or gift code" autocomplete="email" style="flex:1;min-width:200px"><button class="btn" type="button" id="btnUnlock">Unlock</button></div><p class="note" id="proNote"></p>';
   }
   $('proCard').innerHTML = h;
@@ -1159,7 +1170,7 @@ function unlock(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ note.textContent = 'That doesn’t look like an email address.'; return; }
   note.textContent = 'Checking…';
   fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:em})}).then(function(r){ return r.json(); }).then(function(j){
-    if(j && j.ok && j.valid){ PRO = {email:em}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
+    if(j && j.ok && j.valid){ PRO = {email:em, checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
     else if(j && j.ok) note.textContent = 'No purchase found for that email. Use the email from your Whop receipt.';
     else note.textContent = 'Couldn’t check right now. Please try again in a minute.';
   }, function(){ note.textContent = 'Couldn’t reach the check. You need a connection for this one step.'; });
@@ -1192,6 +1203,7 @@ window.__ologU = {pending: function(){ return UQ.length + (UQB ? 1 : 0); }};   /
 /* ---------- start ---------- */
 setNight(NIGHT);
 renderAll();
+recheckPro();
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://'+GC_CODE+'.goatcounter.com/count'); document.head.appendChild(gs); }
 (function(){
   var q = new URLSearchParams(location.search);
