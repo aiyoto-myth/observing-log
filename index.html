@@ -137,6 +137,7 @@ section.blk h2{font:700 28px/1.2 var(--serif);margin:0 0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .card{background:var(--paper);border:1px solid var(--line);padding:18px}
 .card h3{font:700 20px var(--serif);margin:0 0 8px}
+.card .mono{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
 label.f .opt{font-weight:400}
@@ -226,7 +227,7 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
 </head>
 <body>
 <div class="banner" id="saveWarn" hidden role="alert"><div class="wrap"><span><b>This browser refused to save your log</b> (storage full or blocked). Your entries are only in this open page. Save a backup file now.</span><button type="button" id="btnBackup3">Save backup file</button></div></div>
-<div class="banner" id="exBanner" hidden><div class="wrap"><span><b>This is an example log.</b> Nothing here is saved.</span><button type="button" id="btnExOff">Clear it and start my own log</button></div></div>
+<div class="banner" id="exBanner" hidden><div class="wrap"><span><b>This is an example log.</b><span id="exNone"> Nothing here is saved.</span><span id="exAdded"></span></span><button type="button" id="btnExOff">Clear it and start my own log</button><button type="button" id="btnExKeep" hidden></button></div></div>
 
 <div class="wrap">
   <header class="top">
@@ -244,8 +245,15 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <button class="btn primary" type="button" id="btnStart">Log my first object</button>
         <button class="btn" type="button" id="btnExample">See an example log</button>
       </div>
+      <button class="btn link" type="button" id="btnEarlier" style="margin-top:6px;text-align:left">Already partway through a list? Add an earlier observation</button>
+      <div id="codeTop" hidden>
+        <label class="f" for="proKeyTop" id="codeTopLab">Got a code in our email? Enter it here to open Caldwell and Herschel 400.</label>
+        <div class="row" id="codeTopRow" style="margin-top:0"><input type="text" id="proKeyTop" placeholder="Code from the email" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px"><button class="btn" type="button" id="btnUnlockTop">Unlock</button></div>
+        <p class="note" id="proNoteTop"></p>
+      </div>
       <ul>
         <li>Free for Messier and Binocular Messier. No sign-up, nothing to install.</li>
+        <li>Caldwell and Herschel 400: your first <span id="heroFreeN">10</span> objects on each are free.</li>
         <li>Red light mode for the field. Keeps working with no signal once it has loaded.</li>
         <li>Your log stays on your device. Back it up to a file any time.</li>
       </ul>
@@ -311,6 +319,11 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <p id="bkInfo" class="hint"></p>
         <div class="row"><button class="btn primary" type="button" id="btnBackup">Save backup file</button><label class="btn" for="restoreFile" style="cursor:pointer">Open a backup</label><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
         <p class="note" id="bkNote"></p>
+        <h3 style="margin-top:20px">Import past observations (CSV)</h3>
+        <p style="margin-top:0">Bring in observations you kept somewhere else. The first row of the file names the columns, using these names: <span class="mono">object, date, local_time, latitude, longitude, seeing_1to5, transparency_1to5, instrument_kind, aperture, telescope_name, power, description, sketch</span>. The Download CSV button on this page makes a file in this format.</p>
+        <p class="hint">Only <span class="mono">object</span> is needed: M 13, C 14, NGC 7662 and so on. Dates as 2026-06-14, local time as 22:10 (24-hour, read in this device's time zone), seeing and transparency 1 to 5, instrument_kind <span class="mono">scope</span> or <span class="mono">bino</span>, sketch <span class="mono">yes</span>. Other columns are ignored. Each row becomes an entry and is checked like any other; rows already in your log are skipped.</p>
+        <div class="row"><label class="btn" for="csvFile" style="cursor:pointer">Import a CSV</label><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
+        <p class="note" id="csvNote"></p>
       </div>
     </div>
   </section>
@@ -729,7 +742,7 @@ function renderBoard(){
   // lock box
   var lb = '';
   if(p.pro && !isPro()){
-    lb = '<div class="warn"><b>' + esc(p.name) + ' is a Pro list.</b> Your first ' + FREE_N + ' objects on it are checked and print for free. ' + (c.lock ? c.lock + ' more are logged and saved; unlock Pro to check and print them. ' : 'Everything you log is saved either way. ') + '<a href="#proSec" data-pro>See Pro</a></div>';
+    lb = '<div class="warn"><b>' + esc(p.name) + ' is a Pro list.</b> Your first ' + FREE_N + ' objects on it are checked and print for free. ' + (c.lock ? c.lock + ' more are logged and saved; unlock Pro to check and print them. ' : 'Everything you log is saved either way. ') + '<a href="#proSec" data-pro>See Pro</a> · <a href="#proSec" data-code>Have a code? Enter it</a></div>';
   }
   var since = EXAMPLE ? 0 : S.obs.filter(function(o){ return stamp(o) > (S.backupAt||0); }).length;
   if(since >= 5) lb = '<div class="warn"><b>' + since + ' entries since your last backup.</b> Your log lives only in this browser. <button class="btn small" type="button" id="btnBackup2">Save backup file</button></div>' + lb;
@@ -773,8 +786,28 @@ function renderAll(){
   $('hero').hidden = has || EXAMPLE;
   $('btnFab').hidden = !has && !EXAMPLE;
   $('exBanner').hidden = !EXAMPLE;
-  renderTabs(); renderBoard(); renderPrint(); renderPro();
+  var mine = exMine(), n1 = mine.length===1, cutT = exCut(mine);   /* entries the visitor added to the example (OL-4) */
+  $('btnExKeep').hidden = !mine.length; $('exNone').hidden = !!mine.length;
+  $('btnExKeep').textContent = 'Keep the ' + (n1 ? 'one' : mine.length) + ' I added and start my own log';
+  $('exAdded').textContent = mine.length ? ' You added ' + (n1 ? mainLab(mine[0].k) : mine.length + ' entries') + ' to the example. ' + (n1 ? 'It isn’t saved until you keep it.' : 'They aren’t saved until you keep them.') + (cutT ? ' The example\u2019s ' + cutT + (/ and /.test(cutT) ? ' are' : ' is') + ' left out when you keep ' + (n1 ? 'it.' : 'them.') : '') : '';
+  renderTabs(); renderBoard(); renderPrint(); renderPro(); renderTop();
 }
+/* 12-19 OL-3: visitors from a letter (?via=mail…) get the code box on the first screen; it fills the Pro card's box and runs the same unlock() */
+var TOP_USED = false;
+function renderTop(){
+  var pro = isPro();
+  $('codeTop').hidden = !(/^mail/.test(SRC) && (!pro || TOP_USED));
+  $('codeTopRow').hidden = pro; $('codeTopLab').hidden = pro;
+  if(pro && TOP_USED) $('proNoteTop').textContent = 'Pro is unlocked on this device. Caldwell and Herschel 400 are fully checked and print.';
+}
+function unlockTop(){
+  var v = ($('proKeyTop').value || '').trim(), pk = $('proKey');
+  if(!v){ $('proKeyTop').focus(); $('proNoteTop').textContent = 'Enter the code from the email.'; return; }
+  if(!pk) return;
+  trackOnce('code-box-top');
+  TOP_USED = true; pk.value = v; unlock(); syncTopNote();
+}
+function syncTopNote(){ if(!TOP_USED) return; if(isPro()){ renderTop(); return; } var n = $('proNote'); if(n && n.textContent) $('proNoteTop').textContent = n.textContent; }
 
 /* ---------- object sheet ---------- */
 var OPEN_K = '';
@@ -801,7 +834,7 @@ function openObj(k){
 }
 
 /* ---------- log form ---------- */
-var EDIT = null, PICK = '', KIND = 'scope', SEE = 0, TR = 0;
+var EDIT = null, PICK = '', KIND = 'scope', SEE = 0, TR = 0, OPEN_PRE = null;
 function segHtml(cur){ var h = ''; for(var i=1;i<=5;i++) h += '<button type="button" data-v="'+i+'" aria-pressed="'+(cur===i)+'">'+i+'</button>'; return h; }
 function setKind(k){ KIND = k; Array.prototype.forEach.call($('fKind').children, function(b){ b.setAttribute('aria-pressed', String(b.dataset.v===k)); }); $('fApL').textContent = k==='bino' ? 'Size' : 'Aperture'; $('fAp').placeholder = k==='bino' ? 'e.g. 10x50' : '8 in or 200 mm'; }
 function pwChips(){
@@ -816,12 +849,13 @@ function fillLists(){
   $('apList').innerHTML = opts(ap); $('pwList').innerHTML = opts(pw); $('nameList').innerHTML = opts(nm);
 }
 function pickObj(k){ PICK = k; $('fObj').value = k ? fullLab(k) : ''; $('sugg').hidden = true; $('objInfo').textContent = k ? (OBJ[k][0] + ' in ' + OBJ[k][1] + '. On ' + (listsOf(k).join(', ') || 'none of the lists') + '.') : ''; liveCheck(); }
-function openLog(k, id){
+function openLog(k, id, past){   /* past: an earlier observation, so the date and time start empty instead of today and now */
   var o = id ? S.obs.filter(function(x){ return x.id===id; })[0] : null;
   EDIT = o || null;
-  var ll = S.last || {}, src = o || {date:today(), time:nowTime(), lat:ll.lat, lon:ll.lon, see:ll.see, tr:ll.tr, g:ll.g, pw:''};
-  $('logTitle').textContent = o ? 'Edit entry' : 'Log an object';
-  $('logSub').textContent = EXAMPLE ? 'Example log: this entry won’t be saved' : '';
+  var ll = S.last || {}, src = o || {date:past ? '' : today(), time:past ? '' : nowTime(), lat:ll.lat, lon:ll.lon, see:ll.see, tr:ll.tr, g:ll.g, pw:''};
+  OPEN_PRE = o ? null : {lat:src.lat, lon:src.lon, see:src.see||0, tr:src.tr||0, ap:(src.g||{}).ap||'', name:(src.g||{}).name||''};
+  $('logTitle').textContent = o ? 'Edit entry' : (past ? 'Add an earlier observation' : 'Log an object');
+  $('logSub').textContent = EXAMPLE ? 'Example log: this entry won’t be saved' : (past && !o ? 'Enter the date and local time you saw it.' : '');
   $('fDate').value = src.date || ''; $('fTime').value = src.time || '';
   var g = src.g || {}; setKind(g.kind || 'scope'); $('fAp').value = g.ap || ''; $('fName').value = g.name || '';
   $('fPw').value = src.pw || ''; SEE = src.see || 0; TR = src.tr || 0;
@@ -876,8 +910,13 @@ function liveCheck(){
   if(o.lon!=null && o.lon > 20 && tzo >= 180) side = 'This longitude is east of Greenwich, but your device is on a time zone in the Americas. West is negative: type −' + Math.abs(o.lon) + ' or ' + Math.abs(o.lon) + ' W.';
   if(o.lon!=null && o.lon < -20 && tzo <= -180) side = 'This longitude is west of Greenwich, but your device is on an eastern time zone. East is positive: type ' + Math.abs(o.lon) + ' or ' + Math.abs(o.lon) + ' E.';
   $('geoNote').textContent = o.lat!=null && o.lon!=null ? coordText(o.lat, o.lon) : 'West and south are negative, or type 105 W.';
+  var sunUp = false;   /* date, time and place all filled: is the sun above the horizon then? (a warning only, never blocks the save) */
+  if(/^\d{4}-\d\d-\d\d$/.test(o.date) && /^\d\d:\d\d$/.test(o.time) && o.lat!=null && o.lon!=null){
+    try{ sunUp = sunAltitude(new Date(utMs({date:o.date, time:o.time, zone:(EDIT && EDIT.zone) || myZone()})), o.lat, o.lon) > 0; }catch(e){}
+  }
   box.innerHTML = (bad ? '<div class="warn">Latitude is −90 to 90 (or 40 N), longitude −180 to 180 (or 105 W), in decimal degrees.</div>' : '')
     + (side ? '<div class="warn">' + esc(side) + '</div>' : '')
+    + (sunUp ? '<div class="warn">The sun is up at this date, time and place. If you\u2019re adding an earlier observation, change the date and time.</div>' : '')
     + (out.length ? '<div class="warn">' + out.join('<br>') + '<br>You can save now and fill these in later.</div>' : '')
     + (okL.length ? '<div class="okbox">Complete for ' + esc(okL.join(', ')) + '.</div>' : '');
 }
@@ -916,6 +955,7 @@ function saveEntry(){
   }
   else {
     o.id = uid(); o.ts = Date.now(); o.zone = myZone();
+    if(EXAMPLE) exMark(o);
     S.obs.push(o);
     if(!EXAMPLE){
       if(!S.started){ S.started = Date.now(); track('tool-start'); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
@@ -1034,6 +1074,64 @@ function exampleState(){
   fillFree(s);
   return s;
 }
+/* 12-19 OL-4: entries the visitor adds while the example is open can be kept as the start of their own log.
+   The example fills a new entry with Pat Example's place, seeing, transparency and telescope; a value still exactly as the
+   example filled it is left out when the entry is kept (exMark notes which ones were filled in, exStrip drops them). */
+var EX_LAST = null;
+function exLast(){ return EX_LAST || (EX_LAST = exampleState().last); }
+function exMine(){ return EXAMPLE ? S.obs.filter(function(o){ return !/^ex/.test(o.id); }) : []; }
+function exMark(o){
+  var D = exLast(), P = OPEN_PRE || {}, pre = [];
+  if(o.lat===D.lat && o.lon===D.lon && P.lat===D.lat && P.lon===D.lon) pre.push('where');
+  if(o.see===D.see && P.see===D.see) pre.push('see');
+  if(o.tr===D.tr && P.tr===D.tr) pre.push('tr');
+  if(o.g.ap===D.g.ap && P.ap===D.g.ap) pre.push('ap');
+  if(o.g.name===D.g.name && P.name===D.g.name) pre.push('name');
+  if(pre.length) o.exPre = pre;
+}
+function exStrip(c){   /* c is a copy; returns the names of what was left out */
+  var D = exLast(), pre = c.exPre || [], cut = [], g = c.g || {};
+  if(pre.indexOf('where') >= 0 && c.lat===D.lat && c.lon===D.lon){ c.lat = null; c.lon = null; cut.push('place'); }
+  if(pre.indexOf('see') >= 0 && c.see===D.see){ c.see = 0; cut.push('seeing'); }
+  if(pre.indexOf('tr') >= 0 && c.tr===D.tr){ c.tr = 0; cut.push('transparency'); }
+  if(pre.indexOf('ap') >= 0 && g.ap===D.g.ap){ g.ap = ''; cut.push('aperture'); }
+  if(pre.indexOf('name') >= 0 && g.name===D.g.name){ g.name = ''; cut.push('telescope name'); }
+  delete c.exPre; return cut;
+}
+function exCut(list){   /* every name exStrip would leave out of these entries, in order, once */
+  var all = ['place', 'seeing', 'transparency', 'aperture', 'telescope name'], hit = {};
+  list.forEach(function(o){ exStrip(JSON.parse(JSON.stringify(o))).forEach(function(n){ hit[n] = 1; }); });
+  var out = all.filter(function(n){ return hit[n]; });
+  return out.length > 1 ? out.slice(0, -1).join(', ') + ' and ' + out[out.length-1] : (out[0] || '');
+}
+function keepExample(){
+  var mine = exMine(); if(!mine.length) return;
+  EXAMPLE = false; mergeDisk(REAL); S = REAL;
+  var now = Date.now(), z = myZone(), wall = false, cut = 0, kept = [], evs = [];
+  mine.forEach(function(o, i){
+    var c = JSON.parse(JSON.stringify(o)); if(exStrip(c).length) cut++;
+    c.ts = now + i; c.zone = z;
+    REAL.obs.push(c); kept.push(c);
+    /* the same bookkeeping saveEntry does for a new entry of their own */
+    var L = REAL.last || {};
+    REAL.last = normLast({lat: c.lat!=null && c.lon!=null ? c.lat : L.lat, lon: c.lat!=null && c.lon!=null ? c.lon : L.lon, see:c.see || L.see, tr:c.tr || L.tr,
+      g: c.g && (c.g.ap || c.g.name) ? c.g : L.g, pw:c.pw || L.pw});
+    PROGS.forEach(function(p){
+      if(!p.pro) return; var it = itemOf(p, c.k); if(!it) return;
+      if(REAL.free[p.id].indexOf(it.k) < 0){ if(REAL.free[p.id].length < FREE_N) REAL.free[p.id].push(it.k); else if(!isPro()) wall = true; }
+    });
+  });
+  fillFree(REAL);
+  if(!REAL.started){ REAL.started = now; evs.push('tool-start'); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
+  kept.forEach(function(){ evs.push('obs-saved'); });
+  if(REAL.obs.length >= 5 && !REAL.ev.obs5){ REAL.ev.obs5 = now; evs.push('obs-5'); }
+  if(wall && !REAL.ev.wall){ REAL.ev.wall = now; evs.push('pro-wall'); }
+  evs.push('example-carry');
+  evs.forEach(function(n, i){ setTimeout(function(){ track(n); }, 1100*i); });   /* spaced: GoatCounter drops bursts */
+  save(); renderAll(); window.scrollTo(0,0);
+  uOwn(); uSizeNow(); if(kept.some(uComplete)) uTrack('u-result'); if(wall) uTrack('u-wall');   // 12-06 unified funnel, as in saveEntry
+  say('Kept ' + kept.length + (kept.length===1 ? ' entry' : ' entries') + ' in your own log.' + (cut ? ' What the example had filled in was left out.' : ''));
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click', function(e){
@@ -1047,6 +1145,7 @@ document.addEventListener('click', function(e){
   if(b.dataset.edit){ closeDlg($('dlgObj')); openLog('', b.dataset.edit); return; }
   if(b.dataset.k && b.closest('#dlgLog')==null){ openObj(b.dataset.k); return; }
   if(b.hasAttribute('data-pro')){ if(!EXAMPLE) trackOnce('pro-view'); return; }
+  if(b.hasAttribute('data-code')){ e.preventDefault(); var pk = $('proKey'); if(pk){ pk.scrollIntoView({block:'center'}); pk.focus({preventScroll:true}); $('proNote').textContent = 'Enter the code from your email and press Unlock.'; } else $('proSec').scrollIntoView(); return; }
   if(b.hasAttribute('data-buy')){ track('buy-click'); return; }
   if(b.dataset.pick){ pickObj(b.dataset.pick); $('fDesc').focus(); return; }
   if(b.parentNode && (b.parentNode.id==='fSee' || b.parentNode.id==='fTr')){
@@ -1058,6 +1157,9 @@ document.addEventListener('click', function(e){
   switch(b.id){
     case 'btnNight': setNight(!NIGHT, true); if(NIGHT) trackOnce('night-on'); return;
     case 'btnStart': case 'btnFab': openLog(''); return;
+    case 'btnEarlier': openLog('', null, true); return;
+    case 'btnExKeep': keepExample(); return;
+    case 'btnUnlockTop': unlockTop(); return;
     case 'btnSetup': openLog(''); return;
     case 'btnLogThis': closeDlg($('dlgObj')); openLog(OPEN_K); return;
     case 'btnExample': EXAMPLE = true; S = exampleState(); S.prog = 'mes'; track('example'); renderAll(); window.scrollTo(0,0); say('Example log loaded'); return;
@@ -1151,6 +1253,75 @@ $('restoreFile').addEventListener('change', function(){
   };
   rd.readAsText(f); this.value = '';
 });
+/* ---------- 12-19 OL-2: import past observations from a CSV with the column names Download CSV writes ---------- */
+var CSV_COLS = ['object','date','local_time','latitude','longitude','seeing_1to5','transparency_1to5','instrument_kind','aperture','telescope_name','power','description','sketch'];
+function csvParse(t){   /* RFC 4180: quoted fields may hold commas, quotes ("") and line breaks */
+  var rows = [], row = [], f = '', q = false, c;
+  t = String(t).replace(/^\uFEFF/, '');
+  for(var i = 0; i < t.length; i++){
+    c = t[i];
+    if(q){ if(c === '"'){ if(t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"' && f === '') q = true;
+    else if(c === ','){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && t[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return x.trim() !== ''; }); });
+}
+function csvUn(v){ return /^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v; }   /* undo csvCell's guard against spreadsheet formulas */
+var LABKEY = null;
+function objFromText(v){   /* "NGC 6205", "M13", "m 13", "C14", "NGC 7662" -> catalog key, or '' */
+  var s = String(v || '').trim(); if(!s) return '';
+  if(OBJ.hasOwnProperty(s)) return s;
+  if(!LABKEY){
+    LABKEY = {};
+    Object.keys(LABELS).forEach(function(k){ LABELS[k].forEach(function(l){ var n = l.toLowerCase().replace(/\s+/g, ''); if(!LABKEY.hasOwnProperty(n)) LABKEY[n] = k; }); });
+    Object.keys(OBJ).forEach(function(k){ var n = k.toLowerCase().replace(/\s+/g, ''); if(!LABKEY.hasOwnProperty(n)) LABKEY[n] = k; });
+  }
+  var n = s.toLowerCase().replace(/\s+/g, '');
+  return LABKEY.hasOwnProperty(n) ? LABKEY[n] : '';
+}
+function importCsv(text){
+  var note = $('csvNote'), rows = csvParse(text);
+  var head = (rows.shift() || []).map(function(h){ return csvUn(h).trim().toLowerCase(); }), col = {};
+  CSV_COLS.forEach(function(n){ col[n] = head.indexOf(n); });
+  if(col.object < 0){ note.textContent = 'That file has no object column. Its first row needs the column names listed above.'; return; }
+  if(EXAMPLE){ EXAMPLE = false; mergeDisk(REAL); S = REAL; }
+  var seen = {}, add = [], unknown = [], dup = 0, now = Date.now(), z = myZone();
+  function same(o){ return [o.k, o.date, o.time, String(o.d || '').trim()].join('\u0001'); }
+  S.obs.forEach(function(o){ seen[same(o)] = 1; });
+  rows.slice(0, 5000).forEach(function(r, i){
+    function v(n){ return col[n] >= 0 && r[col[n]] != null ? csvUn(String(r[col[n]])).trim() : ''; }
+    var k = objFromText(v('object'));
+    if(!k){ unknown.push(v('object') ? '“' + v('object').slice(0, 30) + '”' : 'an empty object cell'); return; }
+    var tm = /^(\d{1,2}):(\d\d)(?::\d\d)?$/.exec(v('local_time')), lat = parseCoord(v('latitude'), 'lat'), lon = parseCoord(v('longitude'), 'lon'), kind = v('instrument_kind').toLowerCase();
+    var o = normObs({id:uid(), k:k, date:v('date'), time: tm && +tm[1] < 24 && +tm[2] < 60 ? pad(+tm[1]) + ':' + tm[2] : '',
+      lat: lat===lat ? lat : null, lon: lon===lon ? lon : null, see:v('seeing_1to5'), tr:v('transparency_1to5'),
+      g:{kind: /^bino/.test(kind) ? 'bino' : (/^(scope|tel)/.test(kind) ? 'scope' : ''), ap:v('aperture'), name:v('telescope_name')},
+      pw:v('power'), d:v('description'), sk:/^(yes|y|true|1|x)$/i.test(v('sketch')), ts:now + i, zone:z});
+    if(seen[same(o)]){ dup++; return; }
+    seen[same(o)] = 1; add.push(o);
+  });
+  add.forEach(function(o){ S.obs.push(o); });
+  fillFree(S);
+  if(add.length && !S.started) S.started = now;
+  if(S.obs.length >= 5) S.ev.obs5 = S.ev.obs5 || now;   /* as with a restored backup: imported entries don't count as reaching 5 here */
+  save(); renderAll();
+  if(add.length){ track('import-csv'); if(uSizeNow()) uOwn(); }   // FUNNEL_STANDARD: an import is their own data (u-start), as restore does
+  note.textContent = 'Added ' + add.length + (add.length===1 ? ' entry.' : ' entries.')
+    + (dup ? ' ' + dup + ' already in your log, skipped.' : '')
+    + (unknown.length ? ' ' + unknown.length + (unknown.length===1 ? ' row' : ' rows') + ' skipped: the object isn’t on these lists or wasn’t recognized (' + unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? ' and more' : '') + ').' : '')
+    + (rows.length > 5000 ? ' Only the first 5000 rows were read.' : '')
+    + (add.length ? ' Entries missing a field show under “Fix before you submit” on each list.' : '');
+}
+$('csvFile').addEventListener('change', function(){
+  var f = this.files && this.files[0], note = $('csvNote'); if(!f) return;
+  if(f.size > 5e6){ note.textContent = 'That file is over 5 MB. Split it into smaller files.'; this.value = ''; return; }
+  var rd = new FileReader();
+  rd.onload = function(){ try{ importCsv(String(rd.result)); }catch(e){ note.textContent = 'That file couldn’t be read as a CSV.'; } };
+  rd.readAsText(f); this.value = '';
+});
 
 /* ---------- Pro unlock ---------- */
 function unlock(){
@@ -1201,6 +1372,9 @@ function setNight(on, keep){
 window.__olog = {altitude:altitude, lstHours:lstHours, search:search, missing:missing, PBY:PBY, fmtUT:fmtUT, parseCoord:parseCoord, csvCell:csvCell, onList:onList, sunAltitude:function(){ return sunAltitude.apply(null, arguments); }};   // read-only hooks for tests/test_app.py
 window.__ologU = {pending: function(){ return UQ.length + (UQB ? 1 : 0); }};   // 12-06: for tests/test_funnel_u.py
 /* ---------- start ---------- */
+$('heroFreeN').textContent = FREE_N;
+$('proKeyTop').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); unlockTop(); } });
+if(window.MutationObserver) new MutationObserver(syncTopNote).observe($('proCard'), {childList:true, subtree:true, characterData:true});   // the Pro card's note -> the first-screen box
 setNight(NIGHT);
 renderAll();
 recheckPro();
