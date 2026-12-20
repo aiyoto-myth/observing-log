@@ -320,7 +320,7 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <div class="row"><button class="btn primary" type="button" id="btnBackup">Save backup file</button><label class="btn" for="restoreFile" style="cursor:pointer">Open a backup</label><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
         <p class="note" id="bkNote"></p>
         <h3 style="margin-top:20px">Import past observations (CSV)</h3>
-        <p style="margin-top:0">Bring in observations you kept somewhere else. The first row of the file names the columns, using these names: <span class="mono">object, date, local_time, latitude, longitude, seeing_1to5, transparency_1to5, instrument_kind, aperture, telescope_name, power, description, sketch</span>. The Download CSV button on this page makes a file in this format.</p>
+        <p style="margin-top:0">Bring in observations you kept somewhere else. The first row of the file names the columns, using these names: <span class="mono">object, date, local_time, latitude, longitude, seeing_1to5, transparency_1to5, instrument_kind, aperture, telescope_name, power, description, sketch, company_notes</span>. The Download CSV button on this page makes a file in this format.</p>
         <p class="hint">Only <span class="mono">object</span> is needed: M 13, C 14, NGC 7662 and so on. Dates as 2026-06-14, local time as 22:10 (24-hour, read in this device's time zone), seeing and transparency 1 to 5, instrument_kind <span class="mono">scope</span> or <span class="mono">bino</span>, sketch <span class="mono">yes</span>. Other columns are ignored. Each row becomes an entry and is checked like any other; rows already in your log are skipped.</p>
         <div class="row"><label class="btn" for="csvFile" style="cursor:pointer">Import a CSV</label><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
         <p class="note" id="csvNote"></p>
@@ -376,6 +376,9 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
       <label class="f" for="fDesc">What you saw in the eyepiece</label>
       <textarea id="fDesc" maxlength="20000" placeholder="Shape, size, brightness, core, stars resolved, averted vision…"></textarea>
       <label style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" id="fSk"> I made a sketch (on paper)</label>
+      <label class="f" for="fWith">Who was with you, and anything memorable <span class="opt">(optional)</span></label>
+      <textarea id="fWith" maxlength="5000" style="min-height:64px" placeholder="Who you observed with and their scope, what they saw that you didn’t, anything funny that happened or was said"></textarea>
+      <p class="hint" style="margin-top:4px">Kept in your log and the CSV. Not printed on the log for the League.</p>
       <fieldset>
         <legend>Where</legend>
         <div class="grid2">
@@ -481,7 +484,7 @@ function lvl(v){ v = Math.round(+v); return v>=1 && v<=5 ? v : 0; }
 function normGear(g){ g = g && typeof g==='object' ? g : {}; return {kind: g.kind==='bino' ? 'bino' : (g.kind==='scope' ? 'scope' : ''), ap:str(g.ap,40), name:str(g.name,60)}; }
 function normObs(o){
   return Object.assign({}, o, {id:str(o.id,40), k:o.k, date:/^\d{4}-\d\d-\d\d$/.test(o.date) ? o.date : '', time:/^\d\d:\d\d$/.test(o.time) ? o.time : '',
-    lat:coord(o.lat,90), lon:coord(o.lon,180), see:lvl(o.see), tr:lvl(o.tr), g:normGear(o.g), pw:str(o.pw,40), d:str(o.d,20000), sk:!!o.sk,
+    lat:coord(o.lat,90), lon:coord(o.lon,180), see:lvl(o.see), tr:lvl(o.tr), g:normGear(o.g), pw:str(o.pw,40), d:str(o.d,20000), sk:!!o.sk, w:str(o.w,5000),
     ts:typeof o.ts==='number' ? o.ts : 0, zone:str(o.zone,60), edited:typeof o.edited==='number' ? o.edited : 0});
 }
 function normLast(l){ l = l && typeof l==='object' ? l : {}; var lat = coord(l.lat,90), lon = coord(l.lon,180); return {lat: lon==null ? null : lat, lon: lat==null ? null : lon, see:lvl(l.see), tr:lvl(l.tr), g: l.g ? normGear(l.g) : null, pw:str(l.pw,40)}; }
@@ -827,6 +830,7 @@ function openObj(k){
     html += '<div class="entry"><div class="eh"><span>' + esc((x.date||'no date') + ' ' + (x.time||'')) + '</span><button class="btn link" type="button" data-edit="' + esc(x.id) + '">Edit</button></div>'
       + '<p>' + esc([x.g && x.g.ap, x.g && x.g.kind==='bino' ? 'binoculars' : '', x.pw, x.see ? 'seeing '+x.see : '', x.tr ? 'transp. '+x.tr : ''].filter(Boolean).join(' · ')) + '</p>'
       + (x.d ? '<p>' + esc(x.d) + '</p>' : '')
+      + (x.w ? '<p class="hint" style="white-space:pre-wrap">Company and moments: ' + esc(x.w) + '</p>' : '')
       + (probs.length ? '<div class="chips">' + probs.map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>';
   });
   $('objBody').innerHTML = html;
@@ -860,7 +864,7 @@ function openLog(k, id, past){   /* past: an earlier observation, so the date an
   var g = src.g || {}; setKind(g.kind || 'scope'); $('fAp').value = g.ap || ''; $('fName').value = g.name || '';
   $('fPw').value = src.pw || ''; SEE = src.see || 0; TR = src.tr || 0;
   $('fSee').innerHTML = segHtml(SEE); $('fTr').innerHTML = segHtml(TR);
-  $('fDesc').value = o ? (o.d || '') : ''; $('fSk').checked = !!(o && o.sk);
+  $('fDesc').value = o ? (o.d || '') : ''; $('fSk').checked = !!(o && o.sk); $('fWith').value = o ? (o.w || '') : '';
   $('fLat').value = src.lat!=null ? src.lat : ''; $('fLon').value = src.lon!=null ? src.lon : '';
   $('btnDelete').hidden = !o;
   AUTO_PW = ''; if(!o) $('fAp').dispatchEvent(new Event('input'));
@@ -892,7 +896,7 @@ function readForm(){
   if(lat!==lat) lat = null; if(lon!==lon) lon = null;
   var ap = $('fAp').value.trim(), nm = $('fName').value.trim();
   return {k:PICK, date:$('fDate').value, time:$('fTime').value, lat:lat, lon:lon, see:SEE||0, tr:TR||0,
-    g:{kind:KIND, ap:ap, name:nm}, pw:$('fPw').value.trim(), d:$('fDesc').value.trim(), sk:$('fSk').checked};
+    g:{kind:KIND, ap:ap, name:nm}, pw:$('fPw').value.trim(), d:$('fDesc').value.trim(), sk:$('fSk').checked, w:$('fWith').value.trim()};
 }
 function liveCheck(){
   var box = $('logCheck'); if(!PICK){ box.innerHTML = ''; return; }
@@ -1029,11 +1033,11 @@ function printHtml(p){
 }
 function csvCell(v){ var num = typeof v==='number'; v = String(v==null?'':v); if(!num && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
 function csvAll(){
-  var head = ['object','labels','date','local_time','ut','latitude','longitude','seeing_1to5','transparency_1to5','instrument_kind','aperture','telescope_name','power','description','sketch','lists'];
+  var head = ['object','labels','date','local_time','ut','latitude','longitude','seeing_1to5','transparency_1to5','instrument_kind','aperture','telescope_name','power','description','sketch','lists','company_notes'];
   var lines = [head.join(',')];
   S.obs.slice().sort(function(a,b){ return obsTime(a) < obsTime(b) ? -1 : 1; }).forEach(function(o){
     var g = o.g || {};
-    lines.push([o.k, fullLab(o.k), o.date, o.time, fmtUT(o), o.lat, o.lon, o.see||'', o.tr||'', g.kind||'', g.ap||'', g.name||'', o.pw||'', o.d||'', o.sk?'yes':'', listsOf(o.k).join('; ')].map(csvCell).join(','));
+    lines.push([o.k, fullLab(o.k), o.date, o.time, fmtUT(o), o.lat, o.lon, o.see||'', o.tr||'', g.kind||'', g.ap||'', g.name||'', o.pw||'', o.d||'', o.sk?'yes':'', listsOf(o.k).join('; '), o.w||''].map(csvCell).join(','));
   });
   return lines.join('\r\n');
 }
@@ -1254,7 +1258,7 @@ $('restoreFile').addEventListener('change', function(){
   rd.readAsText(f); this.value = '';
 });
 /* ---------- 12-19 OL-2: import past observations from a CSV with the column names Download CSV writes ---------- */
-var CSV_COLS = ['object','date','local_time','latitude','longitude','seeing_1to5','transparency_1to5','instrument_kind','aperture','telescope_name','power','description','sketch'];
+var CSV_COLS = ['object','date','local_time','latitude','longitude','seeing_1to5','transparency_1to5','instrument_kind','aperture','telescope_name','power','description','sketch','company_notes'];
 function csvParse(t){   /* RFC 4180: quoted fields may hold commas, quotes ("") and line breaks */
   var rows = [], row = [], f = '', q = false, c;
   t = String(t).replace(/^\uFEFF/, '');
@@ -1299,7 +1303,7 @@ function importCsv(text){
     var o = normObs({id:uid(), k:k, date:v('date'), time: tm && +tm[1] < 24 && +tm[2] < 60 ? pad(+tm[1]) + ':' + tm[2] : '',
       lat: lat===lat ? lat : null, lon: lon===lon ? lon : null, see:v('seeing_1to5'), tr:v('transparency_1to5'),
       g:{kind: /^bino/.test(kind) ? 'bino' : (/^(scope|tel)/.test(kind) ? 'scope' : ''), ap:v('aperture'), name:v('telescope_name')},
-      pw:v('power'), d:v('description'), sk:/^(yes|y|true|1|x)$/i.test(v('sketch')), ts:now + i, zone:z});
+      pw:v('power'), d:v('description'), sk:/^(yes|y|true|1|x)$/i.test(v('sketch')), w:v('company_notes'), ts:now + i, zone:z});
     if(seen[same(o)]){ dup++; return; }
     seen[same(o)] = 1; add.push(o);
   });
