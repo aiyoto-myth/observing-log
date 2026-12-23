@@ -1445,5 +1445,6 @@ if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serv
 })('olog', '', /^(mail-p\d{2})(-s)?$/, CHECKOUT_HOME, PRICE);
 })();
 </script>
+<script>/* 12-23 media-a, user 「tell me how many of the 1000 is not bot」: a "human" event the first time a person moves the mouse, touches, scrolls the wheel or types; scanners and prefetchers load the page but never do. Plus human.mail / human.web like the u-* events. Self-tests (?via=selftest*) send nothing. */(function(){if(/[?&]via=selftest/.test(location.search))return;var done=false,evs=["pointermove","pointerdown","wheel","keydown","touchstart"];function send(p,n){n=n||0;try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:p,title:p,event:true});return;}}catch(e){}if(n<20)setTimeout(function(){send(p,n+1);},700);}function go(){if(done)return;done=true;evs.forEach(function(e){removeEventListener(e,go,true);});send("human");setTimeout(function(){send(/[?&]via=/.test(location.search)?"human.mail":"human.web");},1600);}evs.forEach(function(e){addEventListener(e,go,{capture:true,passive:true});});})();</script>
 </body>
 </html>
