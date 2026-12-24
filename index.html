@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Messier, Caldwell &amp; Herschel 400 Observing Log (Astronomical League) | Observing Log</title>
 <meta name="description" content="Free observing log for the Astronomical League Messier, Binocular Messier, Caldwell and Herschel 400 programs. Checks every entry against the program's rules, shows what's left and what's up tonight, prints the log your club signs. Red night mode, works offline, no sign-up.">
@@ -163,9 +162,9 @@ html[data-night="1"] input[type=checkbox]:checked::after{border-color:#000}
 .note{font-size:15px;margin:10px 0 0;min-height:1.4em}
 .warn{border:1.5px solid var(--fix);background:var(--fixSoft);padding:10px 12px;margin:10px 0;font-size:15px}
 .okbox{border:1.5px solid var(--ok);background:var(--okSoft);padding:10px 12px;margin:10px 0;font-size:15px}
-.price{font:700 34px var(--serif)}
 .foot{padding:26px 0 90px;font-size:14px;border-top:1px solid var(--rule)}
 .foot p{margin:6px 0}
+.foot .free-line{font-size:16px;font-weight:700;margin:0 0 10px}
 
 /* dialogs */
 dialog{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:0;max-width:620px;width:calc(100% - 24px);max-height:calc(100% - 24px);border-radius:6px}
@@ -246,14 +245,8 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <button class="btn" type="button" id="btnExample">See an example log</button>
       </div>
       <button class="btn link" type="button" id="btnEarlier" style="margin-top:6px;text-align:left">Already partway through a list? Add an earlier observation</button>
-      <div id="codeTop" hidden>
-        <label class="f" for="proKeyTop" id="codeTopLab">Got a code in our email? Enter it here to open Caldwell and Herschel 400.</label>
-        <div class="row" id="codeTopRow" style="margin-top:0"><input type="text" id="proKeyTop" placeholder="Code from the email" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px"><button class="btn" type="button" id="btnUnlockTop">Unlock</button></div>
-        <p class="note" id="proNoteTop"></p>
-      </div>
       <ul>
-        <li>Free for Messier and Binocular Messier. No sign-up, nothing to install.</li>
-        <li>Caldwell and Herschel 400: your first <span id="heroFreeN">10</span> objects on each are free.</li>
+        <li>Free for all four lists: Messier, Binocular Messier, Caldwell and Herschel 400. No sign-up, nothing to install.</li>
         <li>Red light mode for the field. Keeps working with no signal once it has loaded.</li>
         <li>Your log stays on your device. Back it up to a file any time.</li>
       </ul>
@@ -328,19 +321,16 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
     </div>
   </section>
 
-  <section class="blk" id="proSec">
-    <h2>Caldwell and Herschel 400</h2>
-    <div class="two">
-      <div class="card" id="proCard"></div>
-      <div class="card">
-        <h3>What each list asks you to record</h3>
-        <dl class="facts" id="rulesFacts"></dl>
-        <p class="hint">From each program's page on astroleague.org, read 2026-11-24. Check with your program coordinator before you start if you're unsure about your equipment or method.</p>
-      </div>
+  <section class="blk" id="rulesSec">
+    <h2>What each list asks you to record</h2>
+    <div class="card">
+      <dl class="facts" id="rulesFacts"></dl>
+      <p class="hint">From each program's page on astroleague.org, read 2026-11-24. Check with your program coordinator before you start if you're unsure about your equipment or method.</p>
     </div>
   </section>
 
   <footer class="foot">
+    <p class="free-line">Free for every observer and club.</p>
     <p>Made by Sam at <a href="https://samsbench.com/">samsbench.com</a>. Not made by or affiliated with the Astronomical League. Object lists: the League's Messier, Caldwell and Herschel 400 program lists. Herschel 400: NGC 7814 (website list) and NGC 1750 (manual) both count, as the League's page says.</p>
     <p>This app keeps notes only. It doesn't point a telescope or find objects for you, so it fits the no-GoTo rule.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
@@ -408,18 +398,11 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
 /* ---------- config ---------- */
 var SITE = 'https://samsbench.com/observing-log/';
 var APP_KEY = 'observing-log';
-var CHECKOUT = 'https://whop.com/checkout/plan_fSmEVr3BGSiX9';   // 12-15 user: first month free, then $3 / 30 days (was $9 one-time plan_0JmaNbmQ0CbvA, now hidden; its buyers stay Pro); with ?a=<affiliate>
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_DtFo80XBo2pl0yx/';   // same plan, returns to samsbench.com/observing-log/?bought=1
-var VERIFY = 'https://app-bizz-api.whop.site/api/verify';
-var PRICE = '$3';
-var FREE_N = 10;          // Caldwell / Herschel 400: objects you can check and print before Pro
-/* 11-25 (attack fix #6, user approved): gift codes are checked by app-bizz-api; their fingerprints are no longer in this
-   page, so they can't be cracked offline. giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
-var GIFT_OK = {};
-function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }   // rejects when the check itself failed: that is not "wrong code"
-var GIFT = { indexOf: function(h){ return GIFT_OK[h] ? 0 : -1; }, some: function(){ return true; }, length: 1 };
+/* 12-24 (owner: hobby tools are completely free): no Pro, no checkout, no codes. Caldwell and Herschel 400 are checked and print in full
+   for everyone. A leftover olog.pro entry in localStorage is never read; the old free-slot list (S.free) stays in saved logs, unused. */
+var FREE_N = 10;          // only the old free-slot bookkeeping (fillFree) still names it; no list is marked pro any more
 var GC_CODE = 'observinglog';   // GoatCounter site (11-24, same account as Family Formals)
-var KEY = 'olog.v1', PROKEY = 'olog.pro', NIGHTKEY = 'olog.night';
+var KEY = 'olog.v1', NIGHTKEY = 'olog.night';
 
 /* ---------- catalog (Astronomical League program lists) ---------- */
 var CAT = {"objs":{"NGC 224":["Galaxy","And",0.713,41.27,"4.5","Andromeda Galaxy"],"NGC 221":["Galaxy","And",0.713,40.87,"10.0",""],"NGC 205":["Galaxy","And",0.673,41.68,"10.0",""],"NGC 598":["Galaxy","Tri",1.565,30.67,"7.0","Triangulum Galaxy"],"NGC 7654":["Open cluster","Cas",23.403,61.58,"8.0",""],"NGC 581":["Open cluster","Cas",1.553,60.7,"7.0",""],"NGC 1039":["Open cluster","Per",2.7,42.78,"6.0",""],"NGC 650":["Planetary nebula","Per",1.707,51.57,"12.0","Little Dumbbell"],"NGC 1952":["Supernova remnant","Tau",5.575,22.02,"9.0","Crab Nebula"],"M45":["Open cluster","Tau",3.783,24.12,"1.4","Pleiades"],"NGC 1960":["Open cluster","Aur",5.602,34.13,"6.5",""],"NGC 2099":["Open cluster","Aur",5.873,32.55,"6.0",""],"NGC 1912":["Open cluster","Aur",5.478,35.83,"7.0",""],"NGC 1976":["Diffuse nebula","Ori",5.588,-5.38,"5.0","Orion Nebula"],"NGC 1982":["Diffuse nebula","Ori",5.592,-5.27,"7.0",""],"NGC 2068":["Diffuse nebula","Ori",5.78,0.07,"8.0",""],"NGC 1904":["Globular cluster","Lep",5.408,-24.55,"8.5",""],"NGC 2168":["Open cluster","Gem",6.148,24.33,"5.5",""],"NGC 2323":["Open cluster","Mon",7.053,-8.33,"7.0",""],"NGC 2287":["Open cluster","CMa",6.783,-20.73,"5.0",""],"NGC 2437":["Open cluster","Pup",7.697,-14.82,"6.5",""],"NGC 2422":["Open cluster","Pup",7.61,-14.5,"4.5",""],"NGC 2447":["Open cluster","Pup",7.743,-23.87,"6.5",""],"NGC 2632":["Open cluster","Cnc",8.668,19.98,"4.0","Beehive Cluster"],"NGC 2682":["Open cluster","Cnc",8.84,11.82,"7.5",""],"NGC 2548":["Open cluster","Hya",8.23,-5.8,"5.5",""],"NGC 3031":["Galaxy","UMa",9.927,69.07,"8.5","Bode's Galaxy"],"NGC 3034":["Galaxy","UMa",9.932,69.68,"9.5","Cigar Galaxy"],"NGC 3587":["Planetary nebula","UMa",11.247,55.02,"12.0","Owl Nebula"],"NGC 3556":["Galaxy","UMa",11.193,55.68,"11.0",""],"NGC 3992":["Galaxy","UMa",11.96,53.38,"11.0",""],"NGC 5457":["Galaxy","UMa",14.055,54.37,"8.5","Pinwheel Galaxy"],"M40":["Double star","UMa",12.37,58.08,"9.0","Winnecke 4"],"NGC 3623":["Galaxy","Leo",11.315,13.1,"10.5",""],"NGC 3627":["Galaxy","Leo",11.337,13.0,"10.0",""],"NGC 3351":["Galaxy","Leo",10.732,11.7,"11.0",""],"NGC 3368":["Galaxy","Leo",10.778,11.82,"10.5",""],"NGC 3379":["Galaxy","Leo",10.797,12.58,"11.0",""],"NGC 5272":["Globular cluster","CVn",13.703,28.38,"7.0",""],"NGC 5194":["Galaxy","CVn",13.5,47.18,"8.0","Whirlpool Galaxy"],"NGC 5055":["Galaxy","CVn",13.263,42.03,"8.5",""],"NGC 4736":["Galaxy","CVn",12.848,41.13,"9.5",""],"NGC 4258":["Galaxy","CVn",12.315,47.32,"9.5",""],"NGC 4472":["Galaxy","Vir",12.497,8.02,"10.0",""],"NGC 4579":["Galaxy","Vir",12.63,11.83,"11.0",""],"NGC 4621":["Galaxy","Vir",12.702,11.65,"11.5",""],"NGC 4649":["Galaxy","Vir",12.728,11.57,"10.5",""],"NGC 4374":["Galaxy","Vir",12.418,12.9,"11.0",""],"NGC 4406":["Galaxy","Vir",12.438,12.95,"11.0",""],"NGC 4486":["Galaxy","Vir",12.515,12.4,"11.0",""],"NGC 4552":["Galaxy","Vir",12.595,12.57,"11.5",""],"NGC 4569":["Galaxy","Vir",12.615,13.17,"11.0",""],"NGC 4303":["Galaxy","Vir",12.367,4.48,"10.5",""],"NGC 4594":["Galaxy","Vir",12.665,-11.62,"9.5","Sombrero Galaxy"],"NGC 5024":["Globular cluster","Com",13.215,18.17,"8.5",""],"NGC 4826":["Galaxy","Com",12.945,21.68,"9.0","Black Eye Galaxy"],"NGC 4382":["Galaxy","Com",12.425,18.2,"10.5",""],"NGC 4501":["Galaxy","Com",12.535,14.43,"11.0",""],"NGC 4192":["Galaxy","Com",12.232,14.92,"11.0",""],"NGC 4254":["Galaxy","Com",12.315,14.43,"10.5",""],"NGC 4321":["Galaxy","Com",12.383,15.83,"10.5",""],"NGC 4548":["Galaxy","Com",12.592,14.5,"11.5",""],"NGC 4590":["Globular cluster","Hya",12.658,-26.75,"9.0",""],"NGC 5236":["Galaxy","Hya",13.618,-29.87,"8.5",""],"NGC 5904":["Globular cluster","Ser",15.31,2.08,"7.0",""],"NGC 5866":["Galaxy","Dra",15.108,55.75,"10.5",""],"NGC 6205":["Globular cluster","Her",16.695,36.47,"7.0","Hercules Cluster"],"NGC 6341":["Globular cluster","Her",17.285,43.13,"7.5",""],"NGC 6333":["Globular cluster","Oph",17.32,-18.52,"9.0",""],"NGC 6254":["Globular cluster","Oph",16.952,-4.1,"7.5",""],"NGC 6218":["Globular cluster","Oph",16.787,-1.95,"8.0",""],"NGC 6402":["Globular cluster","Oph",17.627,-3.25,"9.5",""],"NGC 6273":["Globular cluster","Oph",17.043,-26.27,"8.5",""],"NGC 6266":["Globular cluster","Oph",17.02,-30.12,"8.0",""],"NGC 6171":["Globular cluster","Oph",16.542,-13.05,"10.0",""],"NGC 6121":["Globular cluster","Sco",16.393,-26.53,"7.5",""],"NGC 6093":["Globular cluster","Sco",16.283,-22.98,"8.5",""],"NGC 6405":["Open cluster","Sco",17.668,-32.22,"4.5","Butterfly Cluster"],"NGC 6475":["Open cluster","Sco",17.898,-34.82,"3.5","Ptolemy's Cluster"],"NGC 6705":["Open cluster","Sct",18.852,-6.27,"7.0","Wild Duck Cluster"],"NGC 6694":["Open cluster","Sct",18.753,-9.4,"9.5",""],"NGC 6611":["Cluster + nebula","Ser",18.313,-13.78,"6.5","Eagle Nebula"],"NGC 6618":["Cluster + nebula","Sgr",18.347,-16.18,"7.0","Omega Nebula"],"NGC 6613":["Open cluster","Sgr",18.332,-17.13,"8.0",""],"M24":["Star cloud","Sgr",18.282,-18.48,"4.6","Sagittarius Star Cloud"],"NGC 6514":["Cluster + nebula","Sgr",18.038,-23.03,"5.0","Trifid Nebula"],"NGC 6531":["Open cluster","Sgr",18.077,-22.5,"7.0",""],"NGC 6523":["Cluster + nebula","Sgr",18.052,-24.38,"5.0","Lagoon Nebula"],"NGC 6656":["Globular cluster","Sgr",18.607,-29.9,"6.5",""],"NGC 6626":["Globular cluster","Sgr",18.408,-24.87,"8.5",""],"NGC 6494":["Open cluster","Sgr",17.947,-19.02,"6.0",""],"IC 4725":["Open cluster","Sgr",18.48,-19.28,"4.9",""],"NGC 6715":["Globular cluster","Sgr",18.918,-30.48,"8.5",""],"NGC 6809":["Globular cluster","Sgr",19.667,-30.97,"7.0",""],"NGC 6637":["Globular cluster","Sgr",18.573,-32.35,"9.0",""],"NGC 6681":["Globular cluster","Sgr",18.72,-32.3,"9.0",""],"NGC 6864":["Globular cluster","Sgr",20.102,-21.92,"9.5",""],"NGC 6779":["Globular cluster","Lyr",19.277,30.18,"9.5",""],"NGC 6720":["Planetary nebula","Lyr",18.893,33.03,"9.5","Ring Nebula"],"NGC 6913":["Open cluster","Cyg",20.398,38.53,"9.0",""],"NGC 7092":["Open cluster","Cyg",21.537,48.43,"5.5",""],"NGC 6853":["Planetary nebula","Vul",19.993,22.72,"7.5","Dumbbell Nebula"],"NGC 6838":["Globular cluster","Sge",19.897,18.78,"8.5",""],"NGC 7099":["Globular cluster","Cap",21.673,-23.18,"8.5",""],"NGC 7089":["Globular cluster","Aqr",21.558,-0.82,"7.5",""],"NGC 6981":["Globular cluster","Aqr",20.892,-12.53,"10.0",""],"NGC 6994":["Open cluster","Aqr",20.983,-12.63,"9.0",""],"NGC 7078":["Globular cluster","Peg",21.5,12.17,"7.5",""],"NGC 628":["Galaxy","Psc",1.61,15.8,"10.5",""],"NGC 1068":["Galaxy","Cet",2.712,-0.03,"10.5",""],"NGC 188":["Open cluster","Cep",0.74,85.33,"8.1",""],"NGC 40":["Planetary nebula","Cep",0.217,72.53,"11.6",""],"NGC 4236":["Galaxy","Dra",12.278,69.47,"9.7",""],"NGC 7023":["Bright nebula","Cep",21.03,68.2,"6.8","Reflection Nebula"],"IC 342":["Galaxy","Cam",3.78,68.1,"9.2",""],"NGC 6543":["Planetary nebula","Dra",17.977,66.63,"8.8","Cat\u2019s Eye Nebula"],"NGC 2403":["Galaxy","Cam",7.615,65.6,"8.9",""],"NGC 559":["Open cluster","Cas",1.492,63.3,"9.5",""],"Sh2-155":["Bright nebula","Cep",22.947,62.62,"7.7","Cave Nebula"],"NGC 663":["Open cluster","Cas",1.767,61.25,"7.1",""],"NGC 7635":["Bright nebula","Cas",23.345,61.2,"7.0","Bubble Nebula"],"NGC 6946":["Galaxy","Cep",20.58,60.15,"9.7",""],"NGC 457":["Open cluster","Cas",1.318,58.33,"6.4","Phi Cas Cluster"],"C14":["Double cluster","Per",2.333,57.13,"4.3","Double Cluster (Sword Handle)"],"NGC 6826":["Planetary nebula","Cyg",19.747,50.52,"9.8","Blinking Nebula"],"NGC 7243":["Open cluster","Lac",22.255,49.88,"6.4",""],"NGC 147":["Galaxy","Cas",0.553,48.5,"9.3",""],"NGC 185":["Galaxy","Cas",0.65,48.33,"9.2",""],"IC 5146":["Bright nebula","Cyg",21.892,47.27,"10.0","Cocoon Nebula"],"NGC 7000":["Bright nebula","Cyg",20.98,44.33,"6.0","North America Nebula"],"NGC 4449":["Galaxy","CVn",12.47,44.1,"9.4",""],"NGC 7662":["Planetary nebula","And",23.432,42.55,"9.2",""],"NGC 891":["Galaxy","And",2.377,42.35,"9.9",""],"NGC 1275":["Galaxy","Per",3.33,41.52,"11.6","Per A radio source"],"NGC 2419":["Globular cluster","Lyn",7.635,38.88,"10.4",""],"NGC 4244":["Galaxy","CVn",12.292,37.82,"10.6",""],"NGC 6888":["Bright nebula","Cyg",20.2,38.35,"7.5","Crescent Nebula"],"NGC 752":["Open cluster","And",1.963,37.68,"5.7",""],"NGC 5005":["Galaxy","CVn",13.182,37.05,"9.8",""],"NGC 7331":["Galaxy","Peg",22.618,34.42,"9.5",""],"IC 405":["Bright nebula","Aur",5.27,34.27,"6.0","Flaming Star Nebula"],"NGC 4631":["Galaxy","CVn",12.702,32.53,"9.3",""],"C33":["Supernova remnant","Cyg",20.94,31.72,"","East Veil Nebula"],"NGC 6960":["Supernova remnant","Cyg",20.762,30.72,"","West Veil Nebula"],"NGC 4889":["Galaxy","Com",13.002,27.98,"11.4","Brightest in cluster"],"NGC 4559":["Galaxy","Com",12.6,27.97,"9.8",""],"NGC 6885":["Open cluster","Vul",20.2,26.48,"5.7",""],"NGC 4565":["Galaxy","Com",12.605,25.98,"9.6",""],"NGC 2392":["Planetary nebula","Gem",7.487,20.92,"9.9","Eskimo Nebula"],"NGC 3626":["Galaxy","Leo",11.335,18.35,"10.9",""],"C41":["Open cluster","Tau",4.45,16.0,"1.0","Hyades"],"NGC 7006":["Globular cluster","Del",21.025,16.18,"10.6","Very distant globular"],"NGC 7814":["Galaxy","Peg",0.055,16.15,"10.5",""],"NGC 7479":["Galaxy","Peg",23.082,12.32,"11.0",""],"NGC 5248":["Galaxy","Boo",13.625,8.88,"10.2",""],"NGC 2261":["Bright nebula","Mon",6.653,8.73,"10.0","Hubble\u2019s Variable Neb."],"NGC 6934":["Globular cluster","Del",20.57,7.4,"8.9",""],"NGC 2775":["Galaxy","Cnc",9.172,7.03,"10.3",""],"C49":["Bright nebula","Mon",6.538,5.05,"","Rosette Nebula"],"NGC 2244":["Open cluster","Mon",6.54,4.87,"4.8",""],"IC 1613":["Galaxy","Cet",1.08,2.12,"9.0",""],"NGC 4697":["Galaxy","Vir",12.81,-5.8,"9.3",""],"NGC 3115":["Galaxy","Sex",10.087,-7.72,"9.1","Spindle Galaxy"],"NGC 2506":["Open cluster","Mon",8.003,-10.78,"7.6",""],"NGC 7009":["Planetary nebula","Aqr",21.07,-11.37,"8.3","Saturn Nebula"],"NGC 246":["Planetary nebula","Cet",0.783,-11.88,"8.0",""],"NGC 6822":["Galaxy","Sgr",19.748,-14.8,"9.3","Barnard\u2019s Galaxy"],"NGC 2360":["Open cluster","CMa",7.297,-15.62,"7.2",""],"NGC 3242":["Planetary nebula","Hya",10.413,-18.63,"8.6","Ghost of Jupiter"],"NGC 4038":["Galaxy","Crv",12.032,-18.87,"11.3","The Antennae"],"NGC 4039":["Galaxy","Crv",12.032,-18.88,"13.0","The Antennae"],"NGC 247":["Galaxy","Cet",0.785,-20.77,"8.9",""],"NGC 7293":["Planetary nebula","Aqr",22.493,-20.8,"6.5","Helix Nebula"],"NGC 2362":["Open cluster","CMa",7.313,-24.95,"4.1","Tau CMa Cluster"],"NGC 253":["Galaxy","Scl",0.793,-25.28,"7.1","Sculptor Galaxy"],"NGC 5694":["Globular cluster","Hya",14.66,-26.53,"10.2",""],"NGC 1097":["Galaxy","For",2.772,-30.28,"9.2",""],"NGC 6729":["Bright nebula","CrA",19.032,-36.95,"9.7","R CrA Nebula"],"NGC 6302":["Planetary nebula","Sco",17.228,-37.1,"12.8","Bug Nebula"],"NGC 300":["Galaxy","Scl",0.915,-37.68,"8.1",""],"NGC 2477":["Open cluster","Pup",7.872,-38.55,"5.8",""],"NGC 55":["Galaxy","Scl",0.248,-39.18,"8.2","Brightest in Scl Cluster"],"NGC 1851":["Globular cluster","Col",5.235,-40.05,"7.3",""],"NGC 3132":["Planetary nebula","Vel",10.128,-40.43,"8.2",""],"NGC 6124":["Open cluster","Sco",16.427,-40.67,"5.8",""],"NGC 6231":["Open cluster","Sco",16.9,-41.8,"2.6",""],"NGC 5128":["Galaxy","Cen",13.425,-43.02,"7.0","Cen A radio source"],"NGC 6541":["Globular cluster","CrA",18.133,-43.7,"6.6",""],"NGC 3201":["Globular cluster","Vel",10.293,-46.42,"6.7",""],"NGC 5139":["Globular cluster","Cen",13.447,-47.48,"3.6","Omega Centauri"],"NGC 6352":["Globular cluster","Ara",17.425,-48.42,"8.1",""],"NGC 6193":["Open cluster","Ara",16.688,-48.77,"5.2",""],"NGC 4945":["Galaxy","Cen",13.09,-49.47,"9.5",""],"NGC 5286":["Globular cluster","Cen",13.773,-51.37,"7.6",""],"IC 2391":["Open cluster","Vel",8.67,-53.07,"2.5","Omicron Vel Cluster"],"NGC 6397":["Globular cluster","Ara",17.678,-53.67,"5.6",""],"NGC 1261":["Globular cluster","Hor",3.205,-55.22,"8.4",""],"NGC 5823":["Open cluster","Cir",15.095,-55.6,"7.9",""],"NGC 6087":["Open cluster","Nor",16.315,-57.9,"5.4","S Nor Cluster"],"NGC 2867":["Planetary nebula","Car",9.357,-58.32,"9.7",""],"NGC 3532":["Open cluster","Car",11.107,-58.67,"3.0",""],"NGC 3372":["Bright nebula","Car",10.73,-59.87,"6.2","Eta Carinae Nebula"],"NGC 6752":["Globular cluster","Pav",19.182,-59.98,"5.4",""],"NGC 4755":["Open cluster","Cru",12.893,-60.33,"4.2","Jewel Box Cluster"],"NGC 6025":["Open cluster","TrA",16.062,-60.5,"5.1",""],"NGC 2516":["Open cluster","Car",7.972,-60.87,"3.8",""],"NGC 3766":["Open cluster","Cen",11.602,-61.62,"5.3",""],"NGC 4609":["Open cluster","Cru",12.705,-62.97,"6.9",""],"C99":["Dark nebula","Cru",12.883,-63.0,"","Coal Sack"],"IC 2944":["Open cluster","Cen",11.61,-63.03,"4.5","Lambda Cen Cluster"],"NGC 6744":["Galaxy","Pav",19.163,-63.85,"9.0",""],"IC 2602":["Open cluster","Car",10.72,-64.4,"1.9","Theta Car Cluster"],"NGC 2070":["Bright nebula","Dor",5.645,-69.1,"1.0","Tarantula Neb. in LMC"],"NGC 362":["Globular cluster","Tuc",1.053,-70.85,"6.6",""],"NGC 4833":["Globular cluster","Mus",12.993,-70.88,"7.3",""],"NGC 104":["Globular cluster","Tuc",0.402,-72.08,"4.0","47 Tucanae"],"NGC 6101":["Globular cluster","Aps",16.43,-72.2,"9.3",""],"NGC 4372":["Globular cluster","Mus",12.43,-72.67,"7.8",""],"NGC 3195":["Planetary nebula","Cha",10.158,-80.87,"",""],"NGC 129":["Open cluster","Cas",0.498,60.23,"10.0",""],"NGC 136":["Open cluster","Cas",0.525,61.53,"11.5",""],"NGC 157":["Galaxy","Cet",0.582,-8.4,"11.5",""],"NGC 225":["Open cluster","Cas",0.723,61.78,"9.0",""],"NGC 278":["Galaxy","Cas",0.867,47.55,"12.5",""],"NGC 288":["Globular cluster","Scl",0.88,-26.58,"9.0",""],"NGC 381":["Open cluster","Cas",1.138,61.58,"9.5",""],"NGC 404":["Galaxy","And",1.158,35.72,"12.0",""],"NGC 436":["Open cluster","Cas",1.26,58.82,"9.5",""],"NGC 488":["Galaxy","Psc",1.363,5.27,"11.5",""],"NGC 524":["Galaxy","Psc",1.413,9.55,"12.0",""],"NGC 584":["Galaxy","Cet",1.522,-6.85,"12.0",""],"NGC 596":["Galaxy","Cet",1.547,-7.02,"12.5",""],"NGC 613":["Galaxy","Scl",1.572,-29.4,"11.0",""],"NGC 615":["Galaxy","Cet",1.585,-7.32,"12.5",""],"NGC 637":["Open cluster","Cas",1.715,64.0,"7.5",""],"NGC 651":["Planetary nebula","Per",1.705,51.57,"12.0",""],"NGC 654":["Open cluster","Cas",1.735,61.88,"10.0",""],"NGC 659":["Open cluster","Cas",1.737,60.7,"10.0",""],"NGC 720":["Galaxy","Cet",1.883,-13.73,"11.5",""],"NGC 772":["Galaxy","Ari",1.99,19.0,"11.5",""],"NGC 779":["Galaxy","Cet",1.995,-5.97,"12.0",""],"NGC 869":["Open cluster","Per",2.317,57.15,"4.5",""],"NGC 884":["Open cluster","Per",2.373,57.12,"4.5",""],"NGC 908":["Galaxy","Cet",2.385,-21.22,"11.0",""],"NGC 936":["Galaxy","Cet",2.462,-1.15,"11.0",""],"NGC 1022":["Galaxy","Cet",2.642,-6.67,"12.5",""],"NGC 1023":["Galaxy","Per",2.675,39.05,"11.0",""],"NGC 1027":["Open cluster","Cas",2.712,61.55,"7.5",""],"NGC 1052":["Galaxy","Cet",2.683,-8.25,"12.0",""],"NGC 1055":["Galaxy","Cet",2.697,0.43,"11.5",""],"NGC 1084":["Galaxy","Eri",2.765,-7.58,"12.0",""],"NGC 1245":["Open cluster","Per",3.245,47.25,"9.0",""],"NGC 1342":["Open cluster","Per",3.527,37.33,"7.0",""],"NGC 1407":["Galaxy","Eri",3.668,-18.57,"12.0",""],"NGC 1444":["Open cluster","Per",3.823,52.67,"6.5",""],"NGC 1501":["Planetary nebula","Cam",4.117,60.92,"13.5",""],"NGC 1502":["Open cluster","Cam",4.128,62.33,"5.5",""],"NGC 1513":["Open cluster","Per",4.167,49.52,"9.0",""],"NGC 1528":["Open cluster","Per",4.257,51.23,"6.5",""],"NGC 1535":["Planetary nebula","Eri",4.237,-12.73,"",""],"NGC 1545":["Open cluster","Per",4.348,50.25,"8.0",""],"NGC 1647":["Open cluster","Tau",4.767,19.07,"6.0",""],"NGC 1664":["Open cluster","Aur",4.852,43.7,"8.0",""],"NGC 1788":["Diffuse nebula","Ori",5.115,-3.33,"",""],"NGC 1817":["Open cluster","Tau",5.202,16.7,"8.0",""],"NGC 1857":["Open cluster","Aur",5.337,39.35,"8.5",""],"NGC 1907":["Open cluster","Aur",5.467,35.32,"10.5",""],"NGC 1931":["Cluster + nebula","Aur",5.523,34.25,"13.0",""],"NGC 1961":["Galaxy","Cam",5.703,69.38,"11.5",""],"NGC 1964":["Galaxy","Lep",5.555,-21.95,"11.5",""],"NGC 1980":["Cluster + nebula","Ori",5.587,-5.92,"2.5",""],"NGC 1999":["Diffuse nebula","Ori",5.608,-6.72,"",""],"NGC 2022":["Planetary nebula","Ori",5.702,9.08,"13.0",""],"NGC 2024":["Diffuse nebula","Ori",5.7,-1.83,"",""],"NGC 2126":["Open cluster","Aur",6.05,49.9,"10.0",""],"NGC 2129":["Open cluster","Gem",6.017,23.3,"7.0",""],"NGC 2158":["Open cluster","Gem",6.125,24.1,"12.0",""],"NGC 2169":["Open cluster","Ori",6.14,13.95,"7.0",""],"NGC 2185":["Diffuse nebula","Mon",6.185,-6.2,"",""],"NGC 2186":["Open cluster","Ori",6.203,5.45,"9.0",""],"NGC 2194":["Open cluster","Ori",6.23,12.8,"10.5",""],"NGC 2204":["Open cluster","CMa",6.262,-18.65,"9.5",""],"NGC 2215":["Open cluster","Mon",6.35,-7.28,"8.5",""],"NGC 2232":["Open cluster","Mon",6.443,-4.75,"4.0",""],"NGC 2251":["Open cluster","Mon",6.578,8.37,"8.5",""],"NGC 2264":["Cluster + nebula","Mon",6.685,9.88,"4.0",""],"NGC 2266":["Open cluster","Gem",6.72,26.97,"9.5",""],"NGC 2281":["Open cluster","Aur",6.822,41.07,"7.0",""],"NGC 2286":["Open cluster","Mon",6.793,-3.17,"8.5",""],"NGC 2301":["Open cluster","Mon",6.863,0.47,"6.5",""],"NGC 2304":["Open cluster","Gem",6.917,18.02,"11.0",""],"NGC 2311":["Open cluster","Mon",6.963,-4.58,"9.5",""],"NGC 2324":["Open cluster","Mon",7.07,1.05,"9.0",""],"NGC 2335":["Open cluster","Mon",7.11,-10.08,"9.5",""],"NGC 2343":["Open cluster","Mon",7.138,-10.65,"8.0",""],"NGC 2353":["Open cluster","Mon",7.243,-10.3,"5.0",""],"NGC 2354":["Open cluster","CMa",7.238,-25.73,"9.0",""],"NGC 2355":["Open cluster","Gem",7.282,13.78,"9.5",""],"NGC 2371":["Planetary nebula","Gem",7.427,29.48,"13.0",""],"NGC 2372":["Planetary nebula","Gem",7.427,29.48,"13.0",""],"NGC 2395":["Open cluster","Gem",7.452,13.58,"9.5",""],"NGC 2420":["Open cluster","Gem",7.642,21.57,"10.0",""],"NGC 2421":["Open cluster","Pup",7.605,-20.62,"9.0",""],"NGC 2423":["Open cluster","Pup",7.618,-13.87,"7.0",""],"NGC 2438":["Planetary nebula","Pup",7.697,-14.73,"11.5",""],"NGC 2440":["Planetary nebula","Pup",7.698,-18.22,"11.5",""],"NGC 2479":["Open cluster","Pup",7.918,-17.72,"",""],"NGC 2482":["Open cluster","Pup",7.915,-24.3,"8.5",""],"NGC 2489":["Open cluster","Pup",7.937,-30.07,"9.5",""],"NGC 2509":["Open cluster","Pup",8.012,-19.07,"9.5",""],"NGC 2527":["Open cluster","Pup",8.088,-28.17,"8.0",""],"NGC 2539":["Open cluster","Pup",8.178,-12.83,"8.0",""],"NGC 2567":["Open cluster","Pup",8.305,-30.63,"8.5",""],"NGC 2571":["Open cluster","Pup",8.315,-29.73,"7.5",""],"NGC 2613":["Galaxy","Pyx",8.555,-22.97,"11.0",""],"NGC 2627":["Open cluster","Pyx",8.622,-29.95,"8.5",""],"NGC 2655":["Galaxy","Cam",8.927,78.22,"11.5",""],"NGC 2681":["Galaxy","UMa",8.893,51.3,"11.5",""],"NGC 2683":["Galaxy","Lyn",8.88,33.42,"11.0",""],"NGC 2742":["Galaxy","UMa",9.127,60.48,"12.5",""],"NGC 2768":["Galaxy","UMa",9.192,60.05,"12.0",""],"NGC 2782":["Galaxy","Lyn",9.235,40.12,"12.5",""],"NGC 2787":["Galaxy","UMa",9.322,69.22,"12.0",""],"NGC 2811":["Galaxy","Hya",9.272,-16.3,"13.0",""],"NGC 2841":["Galaxy","UMa",9.367,50.98,"10.5",""],"NGC 2859":["Galaxy","LMi",9.405,34.53,"12.0",""],"NGC 2903":["Galaxy","Leo",9.535,21.48,"10.0",""],"NGC 2950":["Galaxy","UMa",9.71,58.85,"12.5",""],"NGC 2964":["Galaxy","Leo",9.715,31.85,"12.5",""],"NGC 2974":["Galaxy","Sex",9.71,-3.72,"12.5",""],"NGC 2976":["Galaxy","UMa",9.788,67.92,"11.5",""],"NGC 2985":["Galaxy","UMa",9.838,72.28,"11.5",""],"NGC 3077":["Galaxy","UMa",10.057,68.75,"11.5",""],"NGC 3079":["Galaxy","UMa",10.033,55.68,"12.0",""],"NGC 3147":["Galaxy","Dra",10.282,73.42,"12.0",""],"NGC 3166":["Galaxy","Sex",10.23,3.43,"11.5",""],"NGC 3169":["Galaxy","Sex",10.237,3.48,"11.5",""],"NGC 3184":["Galaxy","UMa",10.305,41.42,"11.0",""],"NGC 3190":["Galaxy","Leo",10.302,21.82,"12.0",""],"NGC 3193":["Galaxy","Leo",10.308,21.88,"12.5",""],"NGC 3198":["Galaxy","UMa",10.332,45.53,"11.0",""],"NGC 3226":["Galaxy","Leo",10.392,19.88,"12.5",""],"NGC 3227":["Galaxy","Leo",10.393,19.85,"12.0",""],"NGC 3245":["Galaxy","LMi",10.455,28.5,"12.0",""],"NGC 3277":["Galaxy","LMi",10.548,28.5,"13.0",""],"NGC 3294":["Galaxy","LMi",10.603,37.32,"12.0",""],"NGC 3310":["Galaxy","UMa",10.647,53.5,"11.5",""],"NGC 3344":["Galaxy","LMi",10.727,24.92,"11.0",""],"NGC 3377":["Galaxy","Leo",10.795,13.98,"11.5",""],"NGC 3384":["Galaxy","Leo",10.803,12.63,"11.5",""],"NGC 3395":["Galaxy","LMi",10.832,32.98,"12.5",""],"NGC 3412":["Galaxy","Leo",10.847,13.4,"12.0",""],"NGC 3414":["Galaxy","LMi",10.855,27.97,"12.0",""],"NGC 3432":["Galaxy","LMi",10.875,36.62,"12.0",""],"NGC 3486":["Galaxy","LMi",11.008,28.98,"11.0",""],"NGC 3489":["Galaxy","Leo",11.005,13.9,"11.5",""],"NGC 3504":["Galaxy","LMi",11.033,28.12,"12.0",""],"NGC 3521":["Galaxy","Leo",11.098,0.03,"10.5",""],"NGC 3593":["Galaxy","Leo",11.243,12.82,"12.0",""],"NGC 3607":["Galaxy","Leo",11.282,18.07,"12.0",""],"NGC 3608":["Galaxy","Leo",11.282,18.17,"12.5",""],"NGC 3610":["Galaxy","UMa",11.307,58.8,"12.0",""],"NGC 3613":["Galaxy","UMa",11.31,58.0,"12.0",""],"NGC 3619":["Galaxy","UMa",11.322,57.77,"12.5",""],"NGC 3621":["Galaxy","Hya",11.305,-32.8,"10.0",""],"NGC 3628":["Galaxy","Leo",11.338,13.6,"10.5",""],"NGC 3631":["Galaxy","UMa",11.35,53.18,"11.5",""],"NGC 3640":["Galaxy","Leo",11.352,3.25,"12.0",""],"NGC 3655":["Galaxy","Leo",11.382,16.6,"13.0",""],"NGC 3665":["Galaxy","UMa",11.388,38.9,"12.5",""],"NGC 3675":["Galaxy","UMa",11.437,43.6,"11.5",""],"NGC 3686":["Galaxy","Leo",11.462,17.23,"12.0",""],"NGC 3726":["Galaxy","UMa",11.557,47.03,"11.0",""],"NGC 3729":["Galaxy","UMa",11.565,53.13,"13.0",""],"NGC 3810":["Galaxy","Leo",11.683,11.48,"11.5",""],"NGC 3813":["Galaxy","UMa",11.688,36.55,"13.0",""],"NGC 3877":["Galaxy","UMa",11.768,47.5,"12.0",""],"NGC 3893":["Galaxy","UMa",11.81,48.72,"11.5",""],"NGC 3898":["Galaxy","UMa",11.82,56.1,"11.5",""],"NGC 3900":["Galaxy","Leo",11.82,27.03,"12.5",""],"NGC 3912":["Galaxy","Leo",11.835,26.48,"13.0",""],"NGC 3938":["Galaxy","UMa",11.88,44.13,"11.0",""],"NGC 3941":["Galaxy","UMa",11.882,37.0,"11.5",""],"NGC 3945":["Galaxy","UMa",11.887,60.68,"12.0",""],"NGC 3949":["Galaxy","UMa",11.895,47.87,"12.0",""],"NGC 3953":["Galaxy","UMa",11.897,52.33,"11.0",""],"NGC 3962":["Galaxy","Crt",11.913,-13.97,"12.5",""],"NGC 3982":["Galaxy","UMa",11.942,55.13,"12.5",""],"NGC 3998":["Galaxy","UMa",11.967,55.47,"12.0",""],"NGC 4026":["Galaxy","UMa",11.99,50.97,"12.0",""],"NGC 4027":["Galaxy","Crv",11.993,-19.25,"12.0",""],"NGC 4030":["Galaxy","Vir",12.007,-1.08,"11.5",""],"NGC 4036":["Galaxy","UMa",12.025,61.9,"12.0",""],"NGC 4041":["Galaxy","UMa",12.037,62.15,"12.0",""],"NGC 4051":["Galaxy","UMa",12.07,44.55,"11.5",""],"NGC 4085":["Galaxy","UMa",12.09,50.37,"13.0",""],"NGC 4088":["Galaxy","UMa",12.093,50.55,"11.5",""],"NGC 4102":["Galaxy","UMa",12.108,52.72,"12.5",""],"NGC 4111":["Galaxy","CVn",12.118,43.08,"12.0",""],"NGC 4143":["Galaxy","CVn",12.162,42.55,"12.5",""],"NGC 4147":["Globular cluster","Com",12.168,18.55,"11.0",""],"NGC 4150":["Galaxy","Com",12.177,30.42,"12.5",""],"NGC 4151":["Galaxy","CVn",12.177,39.42,"11.5",""],"NGC 4179":["Galaxy","Vir",12.215,1.32,"12.0",""],"NGC 4203":["Galaxy","Com",12.253,33.22,"12.0",""],"NGC 4214":["Galaxy","CVn",12.262,36.33,"10.5",""],"NGC 4216":["Galaxy","Vir",12.265,13.15,"11.0",""],"NGC 4245":["Galaxy","Com",12.295,29.62,"12.5",""],"NGC 4251":["Galaxy","Com",12.303,28.18,"12.0",""],"NGC 4261":["Galaxy","Vir",12.323,5.83,"11.5",""],"NGC 4273":["Galaxy","Vir",12.333,5.35,"12.5",""],"NGC 4274":["Galaxy","Com",12.332,29.62,"11.5",""],"NGC 4278":["Galaxy","Com",12.337,29.3,"11.5",""],"NGC 4281":["Galaxy","Vir",12.34,5.4,"12.5",""],"NGC 4293":["Galaxy","Com",12.355,18.4,"11.5",""],"NGC 4314":["Galaxy","Com",12.377,29.9,"11.5",""],"NGC 4346":["Galaxy","CVn",12.39,47.0,"12.5",""],"NGC 4350":["Galaxy","Com",12.4,16.7,"12.0",""],"NGC 4361":["Planetary nebula","Crv",12.408,-18.8,"11.0",""],"NGC 4365":["Galaxy","Vir",12.408,7.33,"11.0",""],"NGC 4371":["Galaxy","Vir",12.417,11.72,"12.0",""],"NGC 4394":["Galaxy","Com",12.433,18.22,"12.0",""],"NGC 4414":["Galaxy","Com",12.44,31.23,"11.5",""],"NGC 4419":["Galaxy","Com",12.45,15.05,"12.5",""],"NGC 4429":["Galaxy","Vir",12.458,11.12,"11.5",""],"NGC 4435":["Galaxy","Vir",12.462,13.08,"12.0",""],"NGC 4438":["Galaxy","Vir",12.463,13.02,"11.0",""],"NGC 4442":["Galaxy","Vir",12.468,9.82,"11.5",""],"NGC 4448":["Galaxy","Com",12.47,28.63,"12.0",""],"NGC 4450":["Galaxy","Com",12.477,17.1,"11.5",""],"NGC 4459":["Galaxy","Com",12.485,13.98,"12.0",""],"NGC 4473":["Galaxy","Com",12.498,13.43,"12.0",""],"NGC 4477":["Galaxy","Com",12.502,13.65,"11.5",""],"NGC 4478":["Galaxy","Vir",12.507,12.33,"12.5",""],"NGC 4485":["Galaxy","CVn",12.508,41.72,"13.0",""],"NGC 4490":["Galaxy","CVn",12.51,41.65,"11.0",""],"NGC 4494":["Galaxy","Com",12.522,25.78,"11.0",""],"NGC 4526":["Galaxy","Vir",12.568,7.72,"11.0",""],"NGC 4527":["Galaxy","Vir",12.57,2.67,"11.5",""],"NGC 4535":["Galaxy","Vir",12.573,8.22,"11.0",""],"NGC 4536":["Galaxy","Vir",12.575,2.2,"11.0",""],"NGC 4546":["Galaxy","Vir",12.592,-3.78,"12.0",""],"NGC 4550":["Galaxy","Vir",12.593,12.23,"12.5",""],"NGC 4570":["Galaxy","Vir",12.615,7.25,"12.0",""],"NGC 4596":["Galaxy","Vir",12.667,10.18,"12.0",""],"NGC 4618":["Galaxy","CVn",12.692,41.17,"11.5",""],"NGC 4636":["Galaxy","Vir",12.715,2.7,"11.0",""],"NGC 4643":["Galaxy","Vir",12.723,1.98,"12.0",""],"NGC 4654":["Galaxy","Vir",12.733,13.13,"11.5",""],"NGC 4656":["Galaxy","CVn",12.732,32.18,"11.0",""],"NGC 4660":["Galaxy","Vir",12.743,11.2,"12.5",""],"NGC 4665":["Galaxy","Vir",12.753,3.07,"11.5",""],"NGC 4666":["Galaxy","Vir",12.753,-0.45,"11.5",""],"NGC 4689":["Galaxy","Com",12.798,13.77,"12.0",""],"NGC 4698":["Galaxy","Vir",12.808,8.5,"12.0",""],"NGC 4699":["Galaxy","Vir",12.818,-8.67,"11.0",""],"NGC 4725":["Galaxy","Com",12.84,25.55,"10.0",""],"NGC 4753":["Galaxy","Vir",12.873,-1.2,"11.0",""],"NGC 4754":["Galaxy","Vir",12.873,11.32,"12.0",""],"NGC 4762":["Galaxy","Vir",12.883,11.23,"11.5",""],"NGC 4781":["Galaxy","Vir",12.907,-10.53,"12.0",""],"NGC 4800":["Galaxy","CVn",12.908,46.53,"13.0",""],"NGC 4845":["Galaxy","Vir",12.968,1.58,"12.5",""],"NGC 4856":["Galaxy","Vir",12.988,-15.03,"11.5",""],"NGC 4866":["Galaxy","Vir",12.99,14.17,"12.0",""],"NGC 4900":["Galaxy","Vir",13.012,2.5,"12.0",""],"NGC 4958":["Galaxy","Vir",13.095,-8.02,"12.0",""],"NGC 4995":["Galaxy","Vir",13.16,-7.83,"12.0",""],"NGC 5033":["Galaxy","Cvn",13.225,36.6,"10.5",""],"NGC 5054":["Galaxy","Vir",13.282,-16.65,"11.5",""],"NGC 5195":["Galaxy","CVn",13.502,47.27,"11.5",""],"NGC 5273":["Galaxy","Cvn",13.702,35.63,"12.5",""],"NGC 5322":["Galaxy","UMa",13.82,60.2,"11.5",""],"NGC 5363":["Galaxy","Vir",13.937,5.27,"11.5",""],"NGC 5364":["Galaxy","Vir",13.938,5.03,"11.0",""],"NGC 5466":["Globular cluster","Boo",14.092,28.53,"10.5",""],"NGC 5473":["Galaxy","UMa",14.08,54.9,"13.0",""],"NGC 5474":["Galaxy","UMa",14.085,53.67,"11.5",""],"NGC 5557":["Galaxy","Boo",14.305,36.48,"13.0",""],"NGC 5566":["Galaxy","Vir",14.34,3.93,"11.5",""],"NGC 5576":["Galaxy","Vir",14.352,3.27,"12.0",""],"NGC 5631":["Galaxy","Uma",14.443,56.57,"12.5",""],"NGC 5634":["Globular cluster","Vir",14.493,-5.98,"11.0",""],"NGC 5676":["Galaxy","Boo",14.547,49.45,"12.0",""],"NGC 5689":["Galaxy","Boo",14.592,48.73,"12.5",""],"NGC 5746":["Galaxy","Vir",14.75,1.82,"11.5",""],"NGC 5846":["Galaxy","Vir",15.108,1.6,"11.5",""],"NGC 5897":["Globular cluster","Lib",15.29,-21.02,"9.5",""],"NGC 5907":["Galaxy","Dra",15.265,56.32,"11.5",""],"NGC 5982":["Galaxy","Dra",15.643,59.35,"12.5",""],"NGC 6118":["Galaxy","Ser",16.365,-2.28,"12.0",""],"NGC 6144":["Globular cluster","Sco",16.455,-26.03,"11.0",""],"NGC 6207":["Galaxy","Her",16.718,36.83,"12.5",""],"NGC 6217":["Galaxy","UMi",16.543,78.2,"12.5",""],"NGC 6229":["Globular cluster","Her",16.783,47.53,"10.5",""],"NGC 6235":["Globular cluster","Oph",16.89,-22.18,"11.0",""],"NGC 6284":["Globular cluster","Oph",17.075,-24.77,"10.5",""],"NGC 6287":["Globular cluster","Oph",17.087,-22.7,"11.0",""],"NGC 6293":["Globular cluster","Oph",17.17,-26.58,"9.5",""],"NGC 6304":["Globular cluster","Oph",17.242,-29.47,"10.0",""],"NGC 6316":["Globular cluster","Oph",17.277,-28.13,"10.0",""],"NGC 6342":["Globular cluster","Oph",17.353,-19.58,"11.5",""],"NGC 6355":["Globular cluster","Oph",17.4,-26.35,"9.5",""],"NGC 6356":["Globular cluster","Oph",17.393,-17.82,"9.5",""],"NGC 6369":["Planetary nebula","Oph",17.488,-23.77,"14.0",""],"NGC 6401":["Globular cluster","Oph",17.643,-23.92,"",""],"NGC 6426":["Globular cluster","Oph",17.728,3.0,"12.5",""],"NGC 6440":["Globular cluster","Sgr",17.815,-20.37,"12.0",""],"NGC 6445":["Planetary nebula","Sgr",17.82,-20.02,"13.0",""],"NGC 6451":["Open cluster","Sco",17.845,-30.22,"8.5",""],"NGC 6517":["Globular cluster","Oph",18.03,-8.97,"13.0",""],"NGC 6520":["Open cluster","Sgr",18.057,-27.9,"7.5",""],"NGC 6522":["Globular cluster","Sgr",18.06,-30.03,"10.5",""],"NGC 6528":["Globular cluster","Sgr",18.08,-30.05,"11.0",""],"NGC 6540":["Open cluster","Sgr",18.105,-27.82,"14.5",""],"NGC 6544":["Globular cluster","Sgr",18.122,-25.0,"",""],"NGC 6553":["Globular cluster","Sgr",18.155,-25.9,"10.0",""],"NGC 6568":["Open cluster","Sgr",18.213,-21.6,"8.5",""],"NGC 6569":["Globular cluster","Sgr",18.227,-31.83,"10.5",""],"NGC 6583":["Open cluster","Sgr",18.263,-22.13,"12.0",""],"NGC 6624":["Globular cluster","Sgr",18.395,-30.37,"9.5",""],"NGC 6629":["Planetary nebula","Sgr",18.428,-23.2,"12.0",""],"NGC 6633":["Open cluster","Oph",18.462,6.57,"5.5",""],"NGC 6638":["Globular cluster","Sgr",18.515,-25.5,"10.0",""],"NGC 6642":["Globular cluster","Sgr",18.532,-23.48,"10.5",""],"NGC 6645":["Open cluster","Sgr",18.543,-16.9,"8.5",""],"NGC 6664":["Open cluster","Sct",18.612,-8.22,"9.0",""],"NGC 6712":["Globular cluster","Sct",18.885,-8.7,"10.0",""],"NGC 6755":["Open cluster","Aql",19.13,4.23,"9.0",""],"NGC 6756":["Open cluster","Aql",19.145,4.68,"10.5",""],"NGC 6781":["Planetary nebula","Aql",19.308,6.53,"12.5",""],"NGC 6802":["Open cluster","Vul",19.51,20.27,"12.0",""],"NGC 6818":["Planetary nebula","Sgr",19.733,-14.15,"10.0",""],"NGC 6823":["Cluster + nebula","Vul",19.718,23.3,"10.0",""],"NGC 6830":["Open cluster","Vul",19.85,23.07,"9.0",""],"NGC 6834":["Open cluster","Cyg",19.87,29.42,"10.0",""],"NGC 6866":["Open cluster","Cyg",20.062,44.0,"9.0",""],"NGC 6882":["Open cluster","Vul",20.195,26.55,"5.5",""],"NGC 6905":["Planetary nebula","Del",20.373,20.1,"12.0",""],"NGC 6910":["Open cluster","Cyg",20.385,40.78,"7.5",""],"NGC 6939":["Open cluster","Cep",20.523,60.63,"10.0",""],"NGC 6940":["Open cluster","Vul",20.577,28.3,"6.5",""],"NGC 7008":["Planetary nebula","Cyg",21.01,54.55,"13.5",""],"NGC 7044":["Open cluster","Cyg",21.215,42.48,"11.5",""],"NGC 7062":["Open cluster","Cyg",21.387,46.38,"11.5",""],"NGC 7086":["Open cluster","Cyg",21.508,51.58,"11.5",""],"NGC 7128":["Open cluster","Cyg",21.733,53.72,"11.5",""],"NGC 7142":["Open cluster","Cep",21.765,65.8,"10.0",""],"NGC 7160":["Open cluster","Cep",21.895,62.6,"6.5",""],"NGC 7209":["Open cluster","Lac",22.087,46.5,"8.0",""],"NGC 7217":["Galaxy","Peg",22.13,31.35,"11.5",""],"NGC 7296":["Open cluster","Lac",22.47,52.28,"9.5",""],"NGC 7380":["Cluster + nebula","Cep",22.783,58.1,"9.0",""],"NGC 7448":["Galaxy","Peg",23.0,15.98,"12.5",""],"NGC 7510":["Open cluster","Cep",23.192,60.57,"9.5",""],"NGC 7606":["Galaxy","Aqr",23.318,-8.5,"11.5",""],"NGC 7686":["Open cluster","And",23.503,49.13,"8.0",""],"NGC 7723":["Galaxy","Aqr",23.65,-12.97,"12.0",""],"NGC 7727":["Galaxy","Aqr",23.665,-12.3,"11.5",""],"NGC 7789":["Open cluster","Cas",23.95,56.73,"9.5",""],"NGC 7790":["Open cluster","Cas",23.973,61.22,"7.0",""]},"mes":[[1,"NGC 1952"],[2,"NGC 7089"],[3,"NGC 5272"],[4,"NGC 6121"],[5,"NGC 5904"],[6,"NGC 6405"],[7,"NGC 6475"],[8,"NGC 6523"],[9,"NGC 6333"],[10,"NGC 6254"],[11,"NGC 6705"],[12,"NGC 6218"],[13,"NGC 6205"],[14,"NGC 6402"],[15,"NGC 7078"],[16,"NGC 6611"],[17,"NGC 6618"],[18,"NGC 6613"],[19,"NGC 6273"],[20,"NGC 6514"],[21,"NGC 6531"],[22,"NGC 6656"],[23,"NGC 6494"],[24,"M24"],[25,"IC 4725"],[26,"NGC 6694"],[27,"NGC 6853"],[28,"NGC 6626"],[29,"NGC 6913"],[30,"NGC 7099"],[31,"NGC 224"],[32,"NGC 221"],[33,"NGC 598"],[34,"NGC 1039"],[35,"NGC 2168"],[36,"NGC 1960"],[37,"NGC 2099"],[38,"NGC 1912"],[39,"NGC 7092"],[40,"M40"],[41,"NGC 2287"],[42,"NGC 1976"],[43,"NGC 1982"],[44,"NGC 2632"],[45,"M45"],[46,"NGC 2437"],[47,"NGC 2422"],[48,"NGC 2548"],[49,"NGC 4472"],[50,"NGC 2323"],[51,"NGC 5194"],[52,"NGC 7654"],[53,"NGC 5024"],[54,"NGC 6715"],[55,"NGC 6809"],[56,"NGC 6779"],[57,"NGC 6720"],[58,"NGC 4579"],[59,"NGC 4621"],[60,"NGC 4649"],[61,"NGC 4303"],[62,"NGC 6266"],[63,"NGC 5055"],[64,"NGC 4826"],[65,"NGC 3623"],[66,"NGC 3627"],[67,"NGC 2682"],[68,"NGC 4590"],[69,"NGC 6637"],[70,"NGC 6681"],[71,"NGC 6838"],[72,"NGC 6981"],[73,"NGC 6994"],[74,"NGC 628"],[75,"NGC 6864"],[76,"NGC 650"],[77,"NGC 1068"],[78,"NGC 2068"],[79,"NGC 1904"],[80,"NGC 6093"],[81,"NGC 3031"],[82,"NGC 3034"],[83,"NGC 5236"],[84,"NGC 4374"],[85,"NGC 4382"],[86,"NGC 4406"],[87,"NGC 4486"],[88,"NGC 4501"],[89,"NGC 4552"],[90,"NGC 4569"],[91,"NGC 4548"],[92,"NGC 6341"],[93,"NGC 2447"],[94,"NGC 4736"],[95,"NGC 3351"],[96,"NGC 3368"],[97,"NGC 3587"],[98,"NGC 4192"],[99,"NGC 4254"],[100,"NGC 4321"],[101,"NGC 5457"],[102,"NGC 5866"],[103,"NGC 581"],[104,"NGC 4594"],[105,"NGC 3379"],[106,"NGC 4258"],[107,"NGC 6171"],[108,"NGC 3556"],[109,"NGC 3992"],[110,"NGC 205"]],"cal":[[1,"NGC 188",""],[2,"NGC 40",""],[3,"NGC 4236",""],[4,"NGC 7023",""],[5,"IC 342",""],[6,"NGC 6543",""],[7,"NGC 2403",""],[8,"NGC 559",""],[9,"Sh2-155",""],[10,"NGC 663",""],[11,"NGC 7635",""],[12,"NGC 6946",""],[13,"NGC 457",""],[14,"C14","NGC 869 + 884"],[15,"NGC 6826",""],[16,"NGC 7243",""],[17,"NGC 147",""],[18,"NGC 185",""],[19,"IC 5146",""],[20,"NGC 7000",""],[21,"NGC 4449",""],[22,"NGC 7662",""],[23,"NGC 891",""],[24,"NGC 1275",""],[25,"NGC 2419",""],[26,"NGC 4244",""],[27,"NGC 6888",""],[28,"NGC 752",""],[29,"NGC 5005",""],[30,"NGC 7331",""],[31,"IC 405",""],[32,"NGC 4631",""],[33,"C33","NGC 6992/5"],[34,"NGC 6960",""],[35,"NGC 4889",""],[36,"NGC 4559",""],[37,"NGC 6885",""],[38,"NGC 4565",""],[39,"NGC 2392",""],[40,"NGC 3626",""],[41,"C41","Hyades"],[42,"NGC 7006",""],[43,"NGC 7814",""],[44,"NGC 7479",""],[45,"NGC 5248",""],[46,"NGC 2261",""],[47,"NGC 6934",""],[48,"NGC 2775",""],[49,"C49","NGC 2237-9"],[50,"NGC 2244",""],[51,"IC 1613",""],[52,"NGC 4697",""],[53,"NGC 3115",""],[54,"NGC 2506",""],[55,"NGC 7009",""],[56,"NGC 246",""],[57,"NGC 6822",""],[58,"NGC 2360",""],[59,"NGC 3242",""],[60,"NGC 4038",""],[61,"NGC 4039",""],[62,"NGC 247",""],[63,"NGC 7293",""],[64,"NGC 2362",""],[65,"NGC 253",""],[66,"NGC 5694",""],[67,"NGC 1097",""],[68,"NGC 6729",""],[69,"NGC 6302",""],[70,"NGC 300",""],[71,"NGC 2477",""],[72,"NGC 55",""],[73,"NGC 1851",""],[74,"NGC 3132",""],[75,"NGC 6124",""],[76,"NGC 6231",""],[77,"NGC 5128",""],[78,"NGC 6541",""],[79,"NGC 3201",""],[80,"NGC 5139",""],[81,"NGC 6352",""],[82,"NGC 6193",""],[83,"NGC 4945",""],[84,"NGC 5286",""],[85,"IC 2391",""],[86,"NGC 6397",""],[87,"NGC 1261",""],[88,"NGC 5823",""],[89,"NGC 6087",""],[90,"NGC 2867",""],[91,"NGC 3532",""],[92,"NGC 3372",""],[93,"NGC 6752",""],[94,"NGC 4755",""],[95,"NGC 6025",""],[96,"NGC 2516",""],[97,"NGC 3766",""],[98,"NGC 4609",""],[99,"C99","Coalsack"],[100,"IC 2944",""],[101,"NGC 6744",""],[102,"IC 2602",""],[103,"NGC 2070",""],[104,"NGC 362",""],[105,"NGC 4833",""],[106,"NGC 104",""],[107,"NGC 6101",""],[108,"NGC 4372",""],[109,"NGC 3195",""]],"h400":["NGC 40","NGC 129","NGC 136","NGC 157","NGC 185","NGC 205","NGC 225","NGC 246","NGC 247","NGC 253","NGC 278","NGC 288","NGC 381","NGC 404","NGC 436","NGC 457","NGC 488","NGC 524","NGC 559","NGC 584","NGC 596","NGC 598","NGC 613","NGC 615","NGC 637","NGC 651","NGC 654","NGC 659","NGC 663","NGC 720","NGC 752","NGC 772","NGC 779","NGC 869","NGC 884","NGC 891","NGC 908","NGC 936","NGC 1022","NGC 1023","NGC 1027","NGC 1052","NGC 1055","NGC 1084","NGC 1245","NGC 1342","NGC 1407","NGC 1444","NGC 1501","NGC 1502","NGC 1513","NGC 1528","NGC 1535","NGC 1545","NGC 1647","NGC 1664","NGC 1788","NGC 1817","NGC 1857","NGC 1907","NGC 1931","NGC 1961","NGC 1964","NGC 1980","NGC 1999","NGC 2022","NGC 2024","NGC 2126","NGC 2129","NGC 2158","NGC 2169","NGC 2185","NGC 2186","NGC 2194","NGC 2204","NGC 2215","NGC 2232","NGC 2244","NGC 2251","NGC 2264","NGC 2266","NGC 2281","NGC 2286","NGC 2301","NGC 2304","NGC 2311","NGC 2324","NGC 2335","NGC 2343","NGC 2353","NGC 2354","NGC 2355","NGC 2360","NGC 2362","NGC 2371","NGC 2372","NGC 2392","NGC 2395","NGC 2403","NGC 2419","NGC 2420","NGC 2421","NGC 2422","NGC 2423","NGC 2438","NGC 2440","NGC 2479","NGC 2482","NGC 2489","NGC 2506","NGC 2509","NGC 2527","NGC 2539","NGC 2548","NGC 2567","NGC 2571","NGC 2613","NGC 2627","NGC 2655","NGC 2681","NGC 2683","NGC 2742","NGC 2768","NGC 2775","NGC 2782","NGC 2787","NGC 2811","NGC 2841","NGC 2859","NGC 2903","NGC 2950","NGC 2964","NGC 2974","NGC 2976","NGC 2985","NGC 3034","NGC 3077","NGC 3079","NGC 3115","NGC 3147","NGC 3166","NGC 3169","NGC 3184","NGC 3190","NGC 3193","NGC 3198","NGC 3226","NGC 3227","NGC 3242","NGC 3245","NGC 3277","NGC 3294","NGC 3310","NGC 3344","NGC 3377","NGC 3379","NGC 3384","NGC 3395","NGC 3412","NGC 3414","NGC 3432","NGC 3486","NGC 3489","NGC 3504","NGC 3521","NGC 3556","NGC 3593","NGC 3607","NGC 3608","NGC 3610","NGC 3613","NGC 3619","NGC 3621","NGC 3626","NGC 3628","NGC 3631","NGC 3640","NGC 3655","NGC 3665","NGC 3675","NGC 3686","NGC 3726","NGC 3729","NGC 3810","NGC 3813","NGC 3877","NGC 3893","NGC 3898","NGC 3900","NGC 3912","NGC 3938","NGC 3941","NGC 3945","NGC 3949","NGC 3953","NGC 3962","NGC 3982","NGC 3992","NGC 3998","NGC 4026","NGC 4027","NGC 4030","NGC 4036","NGC 4038","NGC 4041","NGC 4051","NGC 4085","NGC 4088","NGC 4102","NGC 4111","NGC 4143","NGC 4147","NGC 4150","NGC 4151","NGC 4179","NGC 4203","NGC 4214","NGC 4216","NGC 4245","NGC 4251","NGC 4258","NGC 4261","NGC 4273","NGC 4274","NGC 4278","NGC 4281","NGC 4293","NGC 4303","NGC 4314","NGC 4346","NGC 4350","NGC 4361","NGC 4365","NGC 4371","NGC 4394","NGC 4414","NGC 4419","NGC 4429","NGC 4435","NGC 4438","NGC 4442","NGC 4448","NGC 4449","NGC 4450","NGC 4459","NGC 4473","NGC 4477","NGC 4478","NGC 4485","NGC 4490","NGC 4494","NGC 4526","NGC 4527","NGC 4535","NGC 4536","NGC 4546","NGC 4548","NGC 4550","NGC 4559","NGC 4565","NGC 4570","NGC 4594","NGC 4596","NGC 4618","NGC 4631","NGC 4636","NGC 4643","NGC 4654","NGC 4656","NGC 4660","NGC 4665","NGC 4666","NGC 4689","NGC 4697","NGC 4698","NGC 4699","NGC 4725","NGC 4753","NGC 4754","NGC 4762","NGC 4781","NGC 4800","NGC 4845","NGC 4856","NGC 4866","NGC 4900","NGC 4958","NGC 4995","NGC 5005","NGC 5033","NGC 5054","NGC 5195","NGC 5248","NGC 5273","NGC 5322","NGC 5363","NGC 5364","NGC 5466","NGC 5473","NGC 5474","NGC 5557","NGC 5566","NGC 5576","NGC 5631","NGC 5634","NGC 5676","NGC 5689","NGC 5694","NGC 5746","NGC 5846","NGC 5866","NGC 5897","NGC 5907","NGC 5982","NGC 6118","NGC 6144","NGC 6171","NGC 6207","NGC 6217","NGC 6229","NGC 6235","NGC 6284","NGC 6287","NGC 6293","NGC 6304","NGC 6316","NGC 6342","NGC 6355","NGC 6356","NGC 6369","NGC 6401","NGC 6426","NGC 6440","NGC 6445","NGC 6451","NGC 6514","NGC 6517","NGC 6520","NGC 6522","NGC 6528","NGC 6540","NGC 6543","NGC 6544","NGC 6553","NGC 6568","NGC 6569","NGC 6583","NGC 6624","NGC 6629","NGC 6633","NGC 6638","NGC 6642","NGC 6645","NGC 6664","NGC 6712","NGC 6755","NGC 6756","NGC 6781","NGC 6802","NGC 6818","NGC 6823","NGC 6826","NGC 6830","NGC 6834","NGC 6866","NGC 6882","NGC 6885","NGC 6905","NGC 6910","NGC 6934","NGC 6939","NGC 6940","NGC 6946","NGC 7000","NGC 7006","NGC 7008","NGC 7009","NGC 7044","NGC 7062","NGC 7086","NGC 7128","NGC 7142","NGC 7160","NGC 7209","NGC 7217","NGC 7243","NGC 7296","NGC 7331","NGC 7380","NGC 7448","NGC 7479","NGC 7510","NGC 7606","NGC 7662","NGC 7686","NGC 7723","NGC 7727","NGC 7789","NGC 7790","NGC 7814"],"notes":["M1 type: AL list says planetary nebula; it is a supernova remnant (fixed 11-24)","M24: AL list gives NGC 6603 (mag 11.5); app uses the star cloud itself, 18h16.9m -18d29m, mag ~4.6 (fixed 11-24)","M40 position: Winnecke 4 at 12h22.2m +58d05m (AL list had +58d22m) (fixed 11-24)","C20 spelling, C48 constellation Can->Cnc (fixed 11-24)"]};
@@ -432,10 +415,10 @@ var PROGS = [
   {id:'bmes', name:'Binocular Messier', kind:'bino', pro:false, levels:[[50,'the certificate']],
    req:['when','where','see','tr','ap','pw'], url:'https://www.astroleague.org/binocular-messier-observing-program/',
    items: CAT.mes.map(function(r){ return {lab:'M'+r[0], k:r[1]}; })},
-  {id:'cal', name:'Caldwell', kind:'', pro:true, levels:[[70,'the first certificate'],[109,'the full list']],
+  {id:'cal', name:'Caldwell', kind:'', pro:false, levels:[[70,'the first certificate'],[109,'the full list']],
    req:['when','where','see','tr','ap','pw','dsk'], url:'https://www.astroleague.org/caldwell-observing-program-introduction/',
    items: CAT.cal.map(function(r){ return {lab:'C'+r[0], k:r[1], alias:r[2]}; })},
-  {id:'h400', name:'Herschel 400', kind:'', pro:true, levels:[[400,'the certificate']],
+  {id:'h400', name:'Herschel 400', kind:'', pro:false, levels:[[400,'the certificate']],
    req:['when','where','see','tr','ap','pw','d'], url:'https://www.astroleague.org/herschel-400-observing-program/',
    items: CAT.h400.map(function(k){ return {lab:k, k:k}; })}
 ];
@@ -518,14 +501,14 @@ function fillFree(st){
   });
 }
 
-/* ---------- measurement: GoatCounter events; ?via= source code follows the visitor to the buy click ---------- */
+/* ---------- measurement: GoatCounter events; ?via= source code follows the visitor down the funnel ---------- */
 var FRESH_VIA = false;   /* true only on the first page of a visit that arrived with this ?via= (reloads don't count again) */
 var SRC = (function(){ try{
   var q = new URLSearchParams(location.search), v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
   if(v){ if(sessionStorage.getItem('olog.src') !== v) FRESH_VIA = true; sessionStorage.setItem('olog.src', v); return v; }
   return sessionStorage.getItem('olog.src') || '';
 }catch(e){ return ''; } })();
-var FUNNEL_EV = {'example':1, 'tool-start':1, 'obs-saved':1, 'obs-5':1, 'return-visit':1, 'returned':1, 'print':1, 'csv':1, 'backup':1, 'pro-view':1, 'pro-wall':1, 'buy-click':1, 'pro-unlocked':1, 'pro-gift':1};
+var FUNNEL_EV = {'example':1, 'tool-start':1, 'obs-saved':1, 'obs-5':1, 'return-visit':1, 'returned':1, 'print':1, 'csv':1, 'backup':1};
 var ONCE = {};
 function track(name, tries){
   try{
@@ -537,12 +520,12 @@ function track(name, tries){
 function gcSend(path, tries){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: path, title: path, event: true}); else if(GC_CODE && (tries||0) < 20) setTimeout(function(){ gcSend(path, (tries||0) + 1); }, 500); }catch(e){} }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
 /* ---------- unified funnel events (12-06, marketing/FUNNEL_STANDARD.md; added on top, the events above are unchanged) ----------
-   u-start / u-result / u-export / u-wall / u-return / u-size-<tier>, each at most once per tab, each also sent as <event>.mail (this tab came
+   u-start / u-result / u-export / u-return / u-size-<tier> (u-wall retired 12-24: nothing is locked), each at most once per tab, each also sent as <event>.mail (this tab came
    in on a letter's ?via=mail… code, pass-on -s codes too) or <event>.web. Self-tests (?via=selftest*) send only <event>.selftest*.
    Never from the example log. u-size counts the different objects in the visitor's own log (the free line counts objects too).
    These go through their own queue, one hit every 900 ms (GoatCounter drops more than ~4/s per visitor). */
 var U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'], U_DONE = {}, UQ = [], UQB = false, UQ_TRIES = 0, UQ_READY = 0;
-var U_EV = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return'].concat(U_TIERS.map(function(t){ return 'u-size-' + t; }));
+var U_EV = ['u-start', 'u-result', 'u-export', 'u-return'].concat(U_TIERS.map(function(t){ return 'u-size-' + t; }));
 function uSend(path){ UQ.push(path); uDrain(); }
 function uDrain(){
   if(UQB || !UQ.length || !GC_CODE) return;
@@ -615,7 +598,6 @@ function save(){
   SAVE_FAIL = !ok; var w = $('saveWarn'); if(w) w.hidden = ok;
 }
 window.addEventListener('storage', function(e){
-  if(e.key===PROKEY){ PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO!=='object') PRO = {}; redraw(); return; }
   if(e.key!==KEY || EXAMPLE) return;
   mergeDisk(REAL); S = REAL; redraw();
 });
@@ -623,24 +605,12 @@ window.addEventListener('storage', function(e){
 var LATE = false;
 function redraw(left){
   var a = document.activeElement, box = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|file)$/.test(a.type);
-  if($('dlgLog').open || (box && (!left || a.id==='proKey'))){ LATE = true; return; }
-  LATE = false; var pk = $('proKey'), v = pk ? pk.value : ''; renderAll(); if(v && $('proKey')) $('proKey').value = v;
+  if($('dlgLog').open || (box && !left)){ LATE = true; return; }
+  LATE = false; renderAll();
 }
 document.addEventListener('focusout', function(){ if(LATE) setTimeout(function(){ if(LATE) redraw(true); }, 150); });   // after the click that took them out of the box
 $('dlgLog').addEventListener('close', function(){ if(LATE) redraw(true); });
-var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO!=='object') PRO = {};
-/* 12-15: Pro is now monthly, so an email unlock is re-checked once a week; a cancelled or lapsed plan stops being Pro.
-   A failed check (offline, server down) keeps Pro. Gift codes (club codes) are not re-checked here. */
-function recheckPro(){
-  if(!PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
-  try{ fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:PRO.email})})
-    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-      if(!j || !j.ok) return;
-      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
-      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
-    }).catch(function(){}); }catch(e){}
-}
-function isPro(){ return (typeof PRO.email==='string' && PRO.email.indexOf('@') > 0) || (typeof PRO.gift==='string' && PRO.gift.length >= 12 && GIFT.some(function(h){ return h.indexOf(PRO.gift)===0; })); }
+function isPro(){ return true; }   // 12-24: free for everyone; kept so the old list checks below read the same
 function freeFor(p, k){ var it = itemOf(p, k); return !!it && S.free[p.id].indexOf(it.k) >= 0; }
 function freeLeft(p){ return FREE_N - S.free[p.id].length; }
 function isLocked(p, k){ return p.pro && !isPro() && onList(p, k) && !freeFor(p, k); }
@@ -705,7 +675,7 @@ function curProg(){ return PBY.hasOwnProperty(S.prog) ? PBY[S.prog] : PROGS[0]; 
 function renderTabs(){
   $('tabs').innerHTML = PROGS.map(function(p){
     var c = tally(status(p)), n = p.items.length;
-    return '<button class="tab" role="tab" type="button" data-prog="'+p.id+'" aria-selected="'+(p.id===S.prog)+'"><b>'+esc(p.name)+(p.pro && !isPro() ? ' <span aria-label="Pro">· Pro</span>' : '')+'</b><span>'+(c.done)+' / '+(p.id==='bmes' ? 50 : n)+(c.fix ? ' · '+c.fix+' to fix' : '')+'</span></button>';
+    return '<button class="tab" role="tab" type="button" data-prog="'+p.id+'" aria-selected="'+(p.id===S.prog)+'"><b>'+esc(p.name)+'</b><span>'+(c.done)+' / '+(p.id==='bmes' ? 50 : n)+(c.fix ? ' · '+c.fix+' to fix' : '')+'</span></button>';
   }).join('');
 }
 function renderBoard(){
@@ -744,9 +714,6 @@ function renderBoard(){
   $('todoList').innerHTML = html;
   // lock box
   var lb = '';
-  if(p.pro && !isPro()){
-    lb = '<div class="warn"><b>' + esc(p.name) + ' is a Pro list.</b> Your first ' + FREE_N + ' objects on it are checked and print for free. ' + (c.lock ? c.lock + ' more are logged and saved; unlock Pro to check and print them. ' : 'Everything you log is saved either way. ') + '<a href="#proSec" data-pro>See Pro</a> · <a href="#proSec" data-code>Have a code? Enter it</a></div>';
-  }
   var since = EXAMPLE ? 0 : S.obs.filter(function(o){ return stamp(o) > (S.backupAt||0); }).length;
   if(since >= 5) lb = '<div class="warn"><b>' + since + ' entries since your last backup.</b> Your log lives only in this browser. <button class="btn small" type="button" id="btnBackup2">Save backup file</button></div>' + lb;
   if(UNREADABLE && !EXAMPLE) lb = '<div class="warn"><b>Your saved log on this device couldn\u2019t be read.</b> A copy of it is kept in this browser and nothing was deleted. If you have a backup file, open it below.</div>' + lb;
@@ -770,18 +737,7 @@ function renderPrint(){
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1);
   if(ios && !navigator.standalone) $('bkInfo').innerHTML += '<br><b>On iPhone and iPad:</b> tap Share, then Add to Home Screen, and open it from there. Safari can clear a website\u2019s data after 7 days without a visit; Home Screen apps keep theirs.';
 }
-function renderPro(){
-  var h;
-  if(isPro()){
-    h = '<h3>Pro is unlocked</h3><p>On this device' + (PRO.email ? ', for ' + esc(PRO.email) : ' with a gift code') + '. Caldwell and Herschel 400 are fully checked and print. Thank you.</p>';
-  } else {
-    h = '<h3>Pro: every list, checked and printed</h3>'
-      + '<p style="margin-top:0">Messier and Binocular Messier are free for good. Caldwell and Herschel 400 are free for your first ' + FREE_N + ' objects on each, so you can try them at the eyepiece.</p>'
-      + '<p>Pro checks and prints all 109 Caldwell and all 400 Herschel objects. The Herschel 400 often takes years; Pro keeps every entry in shape the whole way. Lists you log on are always saved and in your backup file, Pro or not.</p>'
-      + (PRICE ? '<p><span class="price">' + esc(PRICE) + '</span> a month after a free first month. Cancel on Whop before the free month is up and you pay nothing.</p><div class="row"><a class="btn primary" data-buy href="' + esc(buyUrl()) + '" rel="noopener">Get Pro</a></div>' : '<p><b>Pro opens soon.</b> Got a gift code? Enter it below.</p>')
-      + '<label class="f" for="proKey">Bought Pro or got a gift code?</label><div class="row" style="margin-top:0"><input type="text" id="proKey" placeholder="Purchase email or gift code" autocomplete="email" style="flex:1;min-width:200px"><button class="btn" type="button" id="btnUnlock">Unlock</button></div><p class="note" id="proNote"></p>';
-  }
-  $('proCard').innerHTML = h;
+function renderRules(){
   $('rulesFacts').innerHTML = PROGS.map(function(p){ return '<dt><a href="'+p.url+'" rel="noopener">'+esc(p.name)+'</a></dt><dd style="font-family:var(--sans);font-size:15px;margin-bottom:8px">'+esc(RULES[p.id])+'</dd>'; }).join('');
 }
 function renderAll(){
@@ -793,25 +749,8 @@ function renderAll(){
   $('btnExKeep').hidden = !mine.length; $('exNone').hidden = !!mine.length;
   $('btnExKeep').textContent = 'Keep the ' + (n1 ? 'one' : mine.length) + ' I added and start my own log';
   $('exAdded').textContent = mine.length ? ' You added ' + (n1 ? mainLab(mine[0].k) : mine.length + ' entries') + ' to the example. ' + (n1 ? 'It isn’t saved until you keep it.' : 'They aren’t saved until you keep them.') + (cutT ? ' The example\u2019s ' + cutT + (/ and /.test(cutT) ? ' are' : ' is') + ' left out when you keep ' + (n1 ? 'it.' : 'them.') : '') : '';
-  renderTabs(); renderBoard(); renderPrint(); renderPro(); renderTop();
+  renderTabs(); renderBoard(); renderPrint(); renderRules();
 }
-/* 12-19 OL-3: visitors from a letter (?via=mail…) get the code box on the first screen; it fills the Pro card's box and runs the same unlock() */
-var TOP_USED = false;
-function renderTop(){
-  var pro = isPro();
-  $('codeTop').hidden = !(/^mail/.test(SRC) && (!pro || TOP_USED));
-  $('codeTopRow').hidden = pro; $('codeTopLab').hidden = pro;
-  if(pro && TOP_USED) $('proNoteTop').textContent = 'Pro is unlocked on this device. Caldwell and Herschel 400 are fully checked and print.';
-}
-function unlockTop(){
-  var v = ($('proKeyTop').value || '').trim(), pk = $('proKey');
-  if(!v){ $('proKeyTop').focus(); $('proNoteTop').textContent = 'Enter the code from the email.'; return; }
-  if(!pk) return;
-  trackOnce('code-box-top');
-  TOP_USED = true; pk.value = v; unlock(); syncTopNote();
-}
-function syncTopNote(){ if(!TOP_USED) return; if(isPro()){ renderTop(); return; } var n = $('proNote'); if(n && n.textContent) $('proNoteTop').textContent = n.textContent; }
-
 /* ---------- object sheet ---------- */
 var OPEN_K = '';
 function openObj(k){
@@ -826,7 +765,7 @@ function openObj(k){
   if(!os.length) html += '<p class="empty">You haven’t logged it yet.</p>';
   os.forEach(function(x){
     var probs = [];
-    PROGS.forEach(function(p){ if(!onList(p, x.k) || !eligible(p, x)) return; if(isLocked(p, x.k)){ probs.push(p.name + ': unlock Pro to check'); return; } var m = missing(p, x); if(m.length) probs.push(p.name + ': ' + m.map(function(r){ return missText(p,r); }).join(', ')); });
+    PROGS.forEach(function(p){ if(!onList(p, x.k) || !eligible(p, x)) return; var m = missing(p, x); if(m.length) probs.push(p.name + ': ' + m.map(function(r){ return missText(p,r); }).join(', ')); });
     html += '<div class="entry"><div class="eh"><span>' + esc((x.date||'no date') + ' ' + (x.time||'')) + '</span><button class="btn link" type="button" data-edit="' + esc(x.id) + '">Edit</button></div>'
       + '<p>' + esc([x.g && x.g.ap, x.g && x.g.kind==='bino' ? 'binoculars' : '', x.pw, x.see ? 'seeing '+x.see : '', x.tr ? 'transp. '+x.tr : ''].filter(Boolean).join(' · ')) + '</p>'
       + (x.d ? '<p>' + esc(x.d) + '</p>' : '')
@@ -903,7 +842,6 @@ function liveCheck(){
   var o = readForm(), out = [], okL = [];
   PROGS.forEach(function(p){
     if(!onList(p, o.k)) return;
-    if(p.pro && !isPro() && !freeFor(p, o.k) && freeLeft(p) <= 0){ out.push('<b>' + esc(p.name) + '</b>: your ' + FREE_N + ' free objects are used. This entry is saved; unlock Pro to check and print it.'); return; }
     if(!eligible(p, o)) return;
     var m = missing(p, o);
     if(m.length) out.push('<b>' + esc(p.name) + '</b> still needs: ' + esc(m.map(function(r){ return missText(p,r).replace(/^no /,''); }).join(', ')));
@@ -971,14 +909,8 @@ function saveEntry(){
     S.last = normLast({lat: o.lat!=null && o.lon!=null ? o.lat : L.lat, lon: o.lat!=null && o.lon!=null ? o.lon : L.lon, see:o.see || L.see, tr:o.tr || L.tr,
       g: (o.g.ap || o.g.name) ? o.g : L.g, pw:o.pw || L.pw});
   }
-  var wall = false;
-  PROGS.forEach(function(p){
-    if(!p.pro) return; var it = itemOf(p, o.k); if(!it) return;
-    if(S.free[p.id].indexOf(it.k) < 0){ if(S.free[p.id].length < FREE_N) S.free[p.id].push(it.k); else if(!isPro()) wall = true; }
-  });
-  if(wall && !EXAMPLE && !S.ev.wall){ S.ev.wall = Date.now(); track('pro-wall'); }
   save(); closeDlg($('dlgLog')); renderAll();
-  if(!EXAMPLE){ uOwn(); uSizeNow(); if(uComplete(o)) uTrack('u-result'); if(wall) uTrack('u-wall'); }   // 12-06 unified funnel
+  if(!EXAMPLE){ uOwn(); uSizeNow(); if(uComplete(o)) uTrack('u-result'); }   // 12-06 unified funnel
   say((wasEdit ? 'Entry updated: ' : 'Logged ') + mainLab(o.k));
   return true;
 }
@@ -1046,11 +978,6 @@ function download(name, text, type){
   a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-function sha256hex(str){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
-function buyUrl(){
-  var a = ''; try{ a = (new URLSearchParams(location.search).get('a') || '').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,40); if(a) localStorage.setItem('olog.aff', a); else a = localStorage.getItem('olog.aff') || ''; }catch(e){}
-  return a && CHECKOUT ? CHECKOUT + '?a=' + encodeURIComponent(a) : (CHECKOUT_HOME || CHECKOUT);
-}
 
 /* ---------- example log (never saved) ---------- */
 function exampleState(){
@@ -1111,7 +1038,7 @@ function exCut(list){   /* every name exStrip would leave out of these entries, 
 function keepExample(){
   var mine = exMine(); if(!mine.length) return;
   EXAMPLE = false; mergeDisk(REAL); S = REAL;
-  var now = Date.now(), z = myZone(), wall = false, cut = 0, kept = [], evs = [];
+  var now = Date.now(), z = myZone(), cut = 0, kept = [], evs = [];
   mine.forEach(function(o, i){
     var c = JSON.parse(JSON.stringify(o)); if(exStrip(c).length) cut++;
     c.ts = now + i; c.zone = z;
@@ -1120,20 +1047,15 @@ function keepExample(){
     var L = REAL.last || {};
     REAL.last = normLast({lat: c.lat!=null && c.lon!=null ? c.lat : L.lat, lon: c.lat!=null && c.lon!=null ? c.lon : L.lon, see:c.see || L.see, tr:c.tr || L.tr,
       g: c.g && (c.g.ap || c.g.name) ? c.g : L.g, pw:c.pw || L.pw});
-    PROGS.forEach(function(p){
-      if(!p.pro) return; var it = itemOf(p, c.k); if(!it) return;
-      if(REAL.free[p.id].indexOf(it.k) < 0){ if(REAL.free[p.id].length < FREE_N) REAL.free[p.id].push(it.k); else if(!isPro()) wall = true; }
-    });
   });
   fillFree(REAL);
   if(!REAL.started){ REAL.started = now; evs.push('tool-start'); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
   kept.forEach(function(){ evs.push('obs-saved'); });
   if(REAL.obs.length >= 5 && !REAL.ev.obs5){ REAL.ev.obs5 = now; evs.push('obs-5'); }
-  if(wall && !REAL.ev.wall){ REAL.ev.wall = now; evs.push('pro-wall'); }
   evs.push('example-carry');
   evs.forEach(function(n, i){ setTimeout(function(){ track(n); }, 1100*i); });   /* spaced: GoatCounter drops bursts */
   save(); renderAll(); window.scrollTo(0,0);
-  uOwn(); uSizeNow(); if(kept.some(uComplete)) uTrack('u-result'); if(wall) uTrack('u-wall');   // 12-06 unified funnel, as in saveEntry
+  uOwn(); uSizeNow(); if(kept.some(uComplete)) uTrack('u-result');   // 12-06 unified funnel, as in saveEntry
   say('Kept ' + kept.length + (kept.length===1 ? ' entry' : ' entries') + ' in your own log.' + (cut ? ' What the example had filled in was left out.' : ''));
 }
 
@@ -1142,15 +1064,12 @@ document.addEventListener('click', function(e){
   var t = e.target, b = t.closest('button, a');
   if(!b) return;
   if(b.hasAttribute('data-close')){ closeDlg(b.closest('dialog')); return; }
-  if(b.dataset.prog){ S.prog = b.dataset.prog; save(); renderAll(); var p = curProg(); if(p.pro && !isPro() && !EXAMPLE) trackOnce('pro-view'); return; }
+  if(b.dataset.prog){ S.prog = b.dataset.prog; save(); renderAll(); return; }
   if(b.dataset.when){ WHEN = b.dataset.when; renderBoard(); return; }
   if(b.dataset.log){ openLog(b.dataset.log); return; }
   if(b.dataset.pw!=null && b.classList.contains('when-chip')){ $('fPw').value = b.dataset.pw; liveCheck(); return; }
   if(b.dataset.edit){ closeDlg($('dlgObj')); openLog('', b.dataset.edit); return; }
   if(b.dataset.k && b.closest('#dlgLog')==null){ openObj(b.dataset.k); return; }
-  if(b.hasAttribute('data-pro')){ if(!EXAMPLE) trackOnce('pro-view'); return; }
-  if(b.hasAttribute('data-code')){ e.preventDefault(); var pk = $('proKey'); if(pk){ pk.scrollIntoView({block:'center'}); pk.focus({preventScroll:true}); $('proNote').textContent = 'Enter the code from your email and press Unlock.'; } else $('proSec').scrollIntoView(); return; }
-  if(b.hasAttribute('data-buy')){ track('buy-click'); return; }
   if(b.dataset.pick){ pickObj(b.dataset.pick); $('fDesc').focus(); return; }
   if(b.parentNode && (b.parentNode.id==='fSee' || b.parentNode.id==='fTr')){
     var v = +b.dataset.v, isSee = b.parentNode.id==='fSee';
@@ -1163,7 +1082,6 @@ document.addEventListener('click', function(e){
     case 'btnStart': case 'btnFab': openLog(''); return;
     case 'btnEarlier': openLog('', null, true); return;
     case 'btnExKeep': keepExample(); return;
-    case 'btnUnlockTop': unlockTop(); return;
     case 'btnSetup': openLog(''); return;
     case 'btnLogThis': closeDlg($('dlgObj')); openLog(OPEN_K); return;
     case 'btnExample': EXAMPLE = true; S = exampleState(); S.prog = 'mes'; track('example'); renderAll(); window.scrollTo(0,0); say('Example log loaded'); return;
@@ -1188,9 +1106,9 @@ document.addEventListener('click', function(e){
       var rows = status(p);
       if(!rows.some(function(r){ return r.best; })){ $('prNote').textContent = 'Nothing logged on ' + p.name + ' yet.'; return; }
       $('printArea').innerHTML = printHtml(p);
-      $('prNote').textContent = LAST_LOCK ? LAST_LOCK + ' logged ' + p.name + ' objects are past the free ' + FREE_N + ' and aren\u2019t in this print. Unlock Pro to include them.' : '';
+      $('prNote').textContent = '';
       if(!EXAMPLE) track('print');
-      if(!EXAMPLE){ uTrack('u-export'); if(LAST_LOCK) uTrack('u-wall'); }   // 12-06 unified funnel
+      if(!EXAMPLE) uTrack('u-export');   // 12-06 unified funnel
       window.print(); return;
     }
     case 'btnCsv':
@@ -1200,7 +1118,6 @@ document.addEventListener('click', function(e){
       if(EXAMPLE){ $('bkNote').textContent = 'This is the example log. Clear it first to back up your own.'; return; }
       download('observing-log-backup-' + today() + '.json', JSON.stringify({app:'observing-log', v:1, saved:new Date().toISOString(), obs:S.obs, orph:S.orph, last:S.last, name:S.name, club:S.club}), 'application/json');
       S.backupAt = Date.now(); save(); renderPrint(); track('backup'); $('bkNote').textContent = 'Backup saved to your downloads.'; return;
-    case 'btnUnlock': unlock(); return;
   }
 });
 $('logForm').addEventListener('submit', function(e){ e.preventDefault(); saveEntry(); });
@@ -1327,30 +1244,6 @@ $('csvFile').addEventListener('change', function(){
   rd.readAsText(f); this.value = '';
 });
 
-/* ---------- Pro unlock ---------- */
-function unlock(){
-  var inp = $('proKey'), v = (inp.value||'').trim(), note = $('proNote');
-  if(!v){ inp.focus(); note.textContent = 'Enter your purchase email or gift code.'; return; }
-  if(v.indexOf('@') < 0){
-    var code = v.toUpperCase().replace(/\s+/g,'');
-    if(!window.crypto || !crypto.subtle){ note.textContent = 'This browser can’t check codes. Try another browser.'; return; }
-    note.textContent = 'Checking…';
-    sha256hex(code).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
-      if(GIFT.indexOf(hx) >= 0){ PRO = {gift:hx.slice(0,12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0,8)); renderAll(); say('Pro unlocked'); }
-      else note.textContent = 'That code didn’t work. Check it against your email, letter for letter.';
-    }).catch(function(){ note.textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes, with a connection.'; });
-    return;
-  }
-  var em = v.toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ note.textContent = 'That doesn’t look like an email address.'; return; }
-  note.textContent = 'Checking…';
-  fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:em})}).then(function(r){ return r.json(); }).then(function(j){
-    if(j && j.ok && j.valid){ PRO = {email:em, checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
-    else if(j && j.ok) note.textContent = 'No purchase found for that email. Use the email from your Whop receipt.';
-    else note.textContent = 'Couldn’t check right now. Please try again in a minute.';
-  }, function(){ note.textContent = 'Couldn’t reach the check. You need a connection for this one step.'; });
-}
-
 /* ---------- night mode ---------- */
 /* first visit after dark opens in red light; after that the observer's own choice sticks */
 function sunAltitude(date, lat, lon){   /* low-precision solar position, good to about a degree */
@@ -1376,12 +1269,8 @@ function setNight(on, keep){
 window.__olog = {altitude:altitude, lstHours:lstHours, search:search, missing:missing, PBY:PBY, fmtUT:fmtUT, parseCoord:parseCoord, csvCell:csvCell, onList:onList, sunAltitude:function(){ return sunAltitude.apply(null, arguments); }};   // read-only hooks for tests/test_app.py
 window.__ologU = {pending: function(){ return UQ.length + (UQB ? 1 : 0); }};   // 12-06: for tests/test_funnel_u.py
 /* ---------- start ---------- */
-$('heroFreeN').textContent = FREE_N;
-$('proKeyTop').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); unlockTop(); } });
-if(window.MutationObserver) new MutationObserver(syncTopNote).observe($('proCard'), {childList:true, subtree:true, characterData:true});   // the Pro card's note -> the first-screen box
 setNight(NIGHT);
 renderAll();
-recheckPro();
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://'+GC_CODE+'.goatcounter.com/count'); document.head.appendChild(gs); }
 (function(){
   var q = new URLSearchParams(location.search);
@@ -1395,7 +1284,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
     q.get('fire').slice(2).split(',').slice(0, 30).forEach(function(n, i){ n = n.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30); if(n) setTimeout(function(){ gcSend(n + '.selftest'); }, 2500*i); });
   }
   if(via==='selftest' && q.get('fire')==='all'){
-    Object.keys(FUNNEL_EV).concat(['night-on', 'p-00', 'gift-00000000']).forEach(function(n, i){ setTimeout(function(){ gcSend(n + '.selftest'); }, 2500*i); });   /* GoatCounter drops bursts */
+    Object.keys(FUNNEL_EV).concat(['night-on', 'p-00']).forEach(function(n, i){ setTimeout(function(){ gcSend(n + '.selftest'); }, 2500*i); });   /* GoatCounter drops bursts */
     U_EV.forEach(function(n){ uTrack(n); });   // 12-06 unified funnel
   }
   if(af && FRESH_VIA) track('aff-' + af);
@@ -1408,41 +1297,9 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   try{ if(REAL.obs.length && uSizeNow()){ var uD = lsGet('olog.u.day', ''); if(!uD){ uD = '0000-before-1206'; lsSet('olog.u.day', uD); } if(uD < uDay()) uTrack('u-return'); } }catch(e){}
   if(REAL.obs.length) save();
   try{ if(REAL.obs.length && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p && navigator.storage.persist) navigator.storage.persist(); }); }catch(e){}
-  if(q.get('bought')==='1' && !isPro()){
-    setTimeout(function(){ $('proSec').scrollIntoView(); var k = $('proKey'); if(k){ k.focus(); $('proNote').textContent = 'Thanks! Enter the email you used on Whop and press Unlock.'; } }, 300);
-  }
   if(q.get('example')==='1'){ $('btnExample').click(); }
 })();
 if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
-/* ---------- paid pass-on links (11-30; the same block in 15 tools, only its last line differs) ----------
-   Someone who came in on X's pass-on link (?via=X-s) is remembered for 60 days. If samsbench.com/data/paid.json has a checkout link for X at
-   this page's price, a press on Buy goes there. Anything else (?a=, no table, another price, X's own browser): Buy works as before. Counts nothing. */
-(function(P, OWN, RE, HOME, PRICE){
-  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
-  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
-  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }   // this browser opened X's own link: it is X
-  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }   // `now` also works with storage blocked
-  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
-  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
-  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
-  else if(m){
-    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
-    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
-  }
-  if(src()) try{
-    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
-    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
-  }catch(e){}
-  function swap(e){ try{
-    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
-    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
-    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
-    was = a.getAttribute('href'); a.href = r.url;
-    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);   // the page's own link again once this press is on its way
-  }catch(err){} }
-  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
-})('olog', '', /^(mail-p\d{2})(-s)?$/, CHECKOUT_HOME, PRICE);
 })();
 </script>
 <script>/* 12-23 media-a, user 「tell me how many of the 1000 is not bot」: a "human" event the first time a person moves the mouse, touches, scrolls the wheel or types; scanners and prefetchers load the page but never do. Plus human.mail / human.web like the u-* events. Self-tests (?via=selftest*) send nothing. */(function(){if(/[?&]via=selftest/.test(location.search))return;var done=false,evs=["pointermove","pointerdown","wheel","keydown","touchstart"];function send(p,n){n=n||0;try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:p,title:p,event:true});return;}}catch(e){}if(n<20)setTimeout(function(){send(p,n+1);},700);}function go(){if(done)return;done=true;evs.forEach(function(e){removeEventListener(e,go,true);});send("human");setTimeout(function(){send(/[?&]via=/.test(location.search)?"human.mail":"human.web");},1600);}evs.forEach(function(e){addEventListener(e,go,{capture:true,passive:true});});})();</script>
