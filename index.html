@@ -27,22 +27,25 @@
   --serif:'Spectral',Georgia,'Times New Roman',serif; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
 html[data-night="1"]{
-  --bg:#000; --paper:#000; --ink:#D00000; --ink2:#A00000; --line:#300000; --rule:#4A0000;
-  --done:#3A0000; --doneTx:#FF1A00; --fix:#FF0000; --fixSoft:#1C0000; --ok:#D00000; --okSoft:#100000;
-  --lock:#700000; --focus:#FF0000; --btn:#A00000; --btnTx:#000;
+  --bg:#000; --paper:#000; --ink:#F20000; --ink2:#EE0000; --line:#550000; --rule:#6A0000;
+  --done:#280000; --doneTx:#FF0000; --fix:#FF0000; --fixSoft:#1A0000; --ok:#F20000; --okSoft:#120000;
+  --lock:#EE0000; --focus:#FF0000; --btn:#FF0000; --btnTx:#000;
   color-scheme:dark;
 }
-html[data-night="1"] input,html[data-night="1"] select,html[data-night="1"] textarea{accent-color:#A00000}
-html[data-night="1"] input::placeholder,html[data-night="1"] textarea::placeholder{color:#600000}
+html[data-night="1"] input,html[data-night="1"] select,html[data-night="1"] textarea{accent-color:#FF0000}
+html[data-night="1"] input::placeholder,html[data-night="1"] textarea::placeholder{color:#EE0000;opacity:1}
 html[data-night="1"] input[type=date]::-webkit-calendar-picker-indicator,html[data-night="1"] input[type=time]::-webkit-calendar-picker-indicator{display:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:4px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+html[data-night="1"] .skip-link{background:#000;color:#FF0000;border:2px solid #FF0000}
 a{color:var(--ink);text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-html[data-night="1"] :focus-visible{outline:2px solid #A00000}
+html[data-night="1"] :focus-visible{outline:3px solid #FF0000;outline-offset:2px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:0 0 auto;border:2px solid var(--ink);border-radius:3px;background:var(--paper);display:inline-grid;place-content:center;margin:0;cursor:pointer}
 input[type=checkbox]:checked{background:var(--ink)}
 input[type=checkbox]:checked::after{content:'';width:10px;height:6px;border:solid var(--paper);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
@@ -79,7 +82,7 @@ input[type=checkbox]:checked::after{content:'';width:10px;height:6px;border:soli
 .tab b{display:block;font:600 16px/1.2 var(--sans)}
 .tab span{font:13px var(--mono)}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
-html[data-night="1"] .tab[aria-selected="true"]{background:#000;color:#FF1A00;border:3px solid #FF1A00;border-bottom:0}
+html[data-night="1"] .tab[aria-selected="true"]{background:#000;color:#FF0000;border:3px solid #FF0000;border-bottom:0}
 .board{background:var(--paper);border:1.5px solid var(--ink);padding:18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
 .counts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin:0 0 6px}
 .counts b{font:700 26px var(--serif);margin-right:4px}
@@ -96,17 +99,17 @@ html[data-night="1"] .tab[aria-selected="true"]{background:#000;color:#FF1A00;bo
 .cell.done{background:var(--done);color:var(--doneTx);border-color:var(--done)}
 .cell.fix{border:2px solid var(--fix);color:var(--fix);background:repeating-linear-gradient(135deg,var(--fixSoft) 0 3px,var(--paper) 3px 6px)}
 .cell.lock{border:1.5px dashed var(--lock);background:var(--bg)}
-.cell.dim{opacity:.2}
+.cell.dim{background:var(--bg);border-style:dotted}
 .cell.hit{outline:2px solid var(--focus);outline-offset:-1px}
 .cell:hover{outline:2px solid var(--ink2);outline-offset:0}
 .plate-find{display:flex;gap:6px;align-items:center;margin:0 0 10px}
-.plate-find input{flex:1;min-width:0;min-height:38px;padding:5px 10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:4px;font-size:15px}
+.plate-find input{flex:1;min-width:0;min-height:44px;padding:6px 10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:4px;font-size:15px}
 .plate-find input:focus{border-color:var(--ink)}
 .find-hits{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 10px;font-size:14px}
-.find-hits button{border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;padding:3px 9px;min-height:34px;cursor:pointer;font:600 13px var(--mono)}
-html[data-night="1"] .cell.hit{outline:2px solid #FF1A00}
-html[data-night="1"] .plate-find input{border-color:#4A0000;background:#000;color:#D00000}
-html[data-night="1"] .find-hits button{border-color:#A00000;background:#000;color:#FF1A00}
+.find-hits button{border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;padding:3px 9px;min-height:36px;cursor:pointer;font:600 13px var(--mono)}
+html[data-night="1"] .cell.hit{outline:2px solid #FF0000}
+html[data-night="1"] .plate-find input{border-color:#6A0000;background:#000;color:#F20000}
+html[data-night="1"] .find-hits button{border-color:#CC0000;background:#000;color:#FF0000}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:1px solid var(--rule);background:var(--paper)}
 .legend .l-done{background:var(--done);border-color:var(--done)}
@@ -114,8 +117,8 @@ html[data-night="1"] .find-hits button{border-color:#A00000;background:#000;colo
 .legend .l-lock{border:1.5px dashed var(--lock);background:var(--bg)}
 
 /* side lists */
-.side h3{font:700 19px/1.25 var(--serif);margin:0 0 8px}
-.side h3 + p{margin:-4px 0 8px;font-size:15px}
+.side h2,.side h3{font:700 19px/1.25 var(--serif);margin:0 0 8px}
+.side h2 + p,.side h3 + p{margin:-4px 0 8px;font-size:15px}
 .list{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line)}
 .list button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:10px 2px;text-align:left;cursor:pointer;min-height:48px}
@@ -127,7 +130,7 @@ html[data-night="1"] .find-hits button{border-color:#A00000;background:#000;colo
 .when button{border:1.5px solid var(--ink);background:var(--paper);border-radius:20px;padding:4px 12px;min-height:36px;cursor:pointer;font-size:14px}
 .when-chip{border:1.5px solid var(--ink);background:var(--paper);border-radius:20px;padding:2px 12px;min-height:36px;cursor:pointer;font:600 14px var(--mono)}
 .when button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-html[data-night="1"] .when button[aria-pressed="true"]{background:#000;color:#FF1A00;border:2px solid #FF1A00;font-weight:700}
+html[data-night="1"] .when button[aria-pressed="true"]{background:#000;color:#FF0000;border:2px solid #FF0000;font-weight:700}
 .empty{padding:12px 0;font-size:15px}
 
 /* setup strip */
@@ -148,8 +151,8 @@ section.blk h2{font:700 28px/1.2 var(--serif);margin:0 0 10px}
 .card h3{font:700 20px var(--serif);margin:0 0 8px}
 .card .mono{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
-label.f .opt{font-weight:400}
+label.f,span.f{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+label.f .opt,span.f .opt{font-weight:400}
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:4px;font-size:16px}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--ink)}
@@ -158,15 +161,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 .seg{display:flex;gap:4px}
 .seg button{flex:1;min-height:44px;border:1.5px solid var(--rule);background:var(--paper);border-radius:4px;cursor:pointer;font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-html[data-night="1"] .seg button[aria-pressed="true"]{background:#000;color:#FF1A00;border:3px solid #FF1A00}
+html[data-night="1"] .seg button[aria-pressed="true"]{background:#000;color:#FF0000;border:3px solid #FF0000}
 html[data-night="1"] .seg button[aria-pressed="true"]::before{content:'\2713 '}
-html[data-night="1"] .seg button{color:#800000}
-html[data-night="1"] .cell{color:#800000;border-color:#3A0000}
-html[data-night="1"] .cell.done{background:#3A0000;color:#FF1A00;border-color:#A00000}
-html[data-night="1"] .cell.fix{border:2px dashed #FF1A00;color:#FF1A00;background:#000}
-html[data-night="1"] .cell.lock{border:1.5px dashed #700000;color:#700000}
-html[data-night="1"] .btn.primary{background:#000;color:#FF1A00;border:2px solid #FF1A00}
-html[data-night="1"] input[type=checkbox]:checked{background:#A00000}
+html[data-night="1"] .seg button{color:#EE0000}
+html[data-night="1"] .cell{color:#EE0000;border-color:#660000}
+html[data-night="1"] .cell.done{background:#280000;color:#FF0000;border-color:#CC0000}
+html[data-night="1"] .cell.fix{border:2px dashed #FF0000;color:#FF0000;background:#000}
+html[data-night="1"] .cell.lock{border:1.5px dashed #CC0000;color:#EE0000;background:#000}
+html[data-night="1"] .btn.primary{background:#000;color:#FF0000;border:2px solid #FF0000}
+html[data-night="1"] .banner button{background:#000;color:#FF0000;border:1.5px solid #FF0000}
+html[data-night="1"] input[type=checkbox]:checked{background:#FF0000}
 html[data-night="1"] input[type=checkbox]:checked::after{border-color:#000}
 .hint{font-size:14px;margin:4px 0 0}
 .note{font-size:15px;margin:10px 0 0;min-height:1.4em}
@@ -208,12 +212,16 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
   .hero h1{font-size:31px}
   .board{grid-template-columns:1fr;padding:14px}
   .two{grid-template-columns:1fr}
-  .plate{grid-template-columns:repeat(auto-fill,minmax(32px,1fr))}
+  .plate{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+  .btn.small,.btn.link,.when button,.when-chip,.find-hits button,.banner button{min-height:44px}
 }
 @media (max-width:480px){
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible}
   .tab{border-radius:4px;border-bottom:1.5px solid var(--ink)}
-  html[data-night="1"] .tab[aria-selected="true"]{border-bottom:3px solid #FF1A00}
+  html[data-night="1"] .tab[aria-selected="true"]{border-bottom:3px solid #FF0000}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 @media (max-width:420px){
   .grid3{grid-template-columns:1fr 1fr}
@@ -235,8 +243,9 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="banner" id="saveWarn" hidden role="alert"><div class="wrap"><span><b>This browser refused to save your log</b> (storage full or blocked). Your entries are only in this open page. Save a backup file now.</span><button type="button" id="btnBackup3">Save backup file</button></div></div>
-<div class="banner" id="exBanner" hidden><div class="wrap"><span><b>This is an example log.</b><span id="exNone"> Nothing here is saved.</span><span id="exAdded"></span></span><button type="button" id="btnExOff">Clear it and start my own log</button><button type="button" id="btnExKeep" hidden></button></div></div>
+<div class="banner" id="exBanner" hidden role="region" aria-label="Example log notice"><div class="wrap"><span><b>This is an example log.</b><span id="exNone"> Nothing here is saved.</span><span id="exAdded"></span></span><button type="button" id="btnExOff">Clear it and start my own log</button><button type="button" id="btnExKeep" hidden></button></div></div>
 
 <div class="wrap">
   <header class="top">
@@ -245,6 +254,8 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
     <button class="btn small night" type="button" id="btnNight" aria-pressed="false">Red light</button>
   </header>
 
+  <main id="main-content">
+  <h1 class="sr" id="appH1" hidden>Observing Log: Messier, Caldwell and Herschel 400</h1>
   <div class="hero" id="hero">
     <div>
       <h1>Your Messier, Caldwell and Herschel 400 log, checked before your club sees it.</h1>
@@ -272,24 +283,24 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
   </div>
 
   <div id="app">
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Observing programs"></div>
     <div class="board" role="tabpanel" id="board">
       <div>
-        <div class="counts" id="counts"></div>
+        <div class="counts" id="counts" aria-live="polite"></div>
         <p class="goal" id="goal"></p>
         <div class="bar" id="bar"><i></i></div>
         <div class="plate-find"><input type="search" id="plateFind" placeholder="Find on this list (e.g. M57, NGC 4565, Leo, Galaxy)" aria-label="Find an object on this list" autocomplete="off" spellcheck="false"><button class="btn small" type="button" id="btnFindClear" hidden>Clear</button></div>
-        <div class="find-hits" id="findHits" hidden></div>
+        <div class="find-hits" id="findHits" aria-live="polite" hidden></div>
         <div class="plate" id="plate"></div>
         <div class="legend"><span><i class="l-done"></i>Done</span><span><i class="l-fix"></i>Logged, missing something</span><span><i></i>Not seen yet</span><span id="lgLock" hidden><i class="l-lock"></i>Logged, unlock to check</span></div>
         <div class="setup" id="setup"></div>
       </div>
       <div class="side">
         <div id="lockBox"></div>
-        <h3>Fix before you submit</h3>
+        <h2>Fix before you submit</h2>
         <p>Entries on this list that the coordinator would send back.</p>
         <ul class="list" id="fixList"></ul>
-        <h3>Still to see, best placed</h3>
+        <h2>Still to see, best placed</h2>
         <div class="when" id="when" role="group" aria-label="Sort by height in the sky at"></div>
         <ul class="list" id="todoList"></ul>
       </div>
@@ -307,28 +318,28 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <input type="text" id="prName" autocomplete="name">
         <label class="f" for="prClub">Your society</label>
         <input type="text" id="prClub">
-        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:36px">Details the coordinator asks for <span class="opt" style="font-weight:400">(printed on top; kept only on this device)</span></summary>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px">Details the coordinator asks for <span class="opt" style="font-weight:400">(printed on top; kept only on this device)</span></summary>
           <label class="f" for="prAddr">Mailing address</label><textarea id="prAddr" style="min-height:70px" autocomplete="street-address"></textarea>
           <div class="grid2"><div><label class="f" for="prEmail">Email</label><input type="email" id="prEmail" autocomplete="email"></div><div><label class="f" for="prPhone">Phone</label><input type="text" id="prPhone" autocomplete="tel" inputmode="tel"></div></div>
           <label class="f" for="prSend">Send the certificate to</label><select id="prSend"><option value="me">Me, at the address above</option><option value="society">My society's awards coordinator</option></select>
         </details>
-        <label style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:40px"><input type="checkbox" id="prOff"> Add a sign-off box for the officer who reviews it</label>
-        <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" id="prTodo"> List the objects not seen yet</label>
-        <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" id="prDone"> Leave out entries still missing something</label>
+        <label style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" id="prOff"> Add a sign-off box for the officer who reviews it</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="prTodo"> List the objects not seen yet</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="prDone"> Leave out entries still missing something</label>
         <div class="row"><button class="btn primary" type="button" id="btnPrint">Print or save as PDF</button><button class="btn" type="button" id="btnCsv">Download CSV</button></div>
-        <p class="note" id="prNote"></p>
+        <p class="note" id="prNote" aria-live="polite"></p>
       </div>
       <div class="card">
         <h3>Back up your log</h3>
         <p style="margin-top:0">Your log lives in this browser on this device. Clearing browser data deletes it. Save a backup file after each night out, and open it on another device to carry on there.</p>
         <p id="bkInfo" class="hint"></p>
         <div class="row"><button class="btn primary" type="button" id="btnBackup">Save backup file</button><label class="btn" for="restoreFile" style="cursor:pointer">Open a backup</label><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
-        <p class="note" id="bkNote"></p>
+        <p class="note" id="bkNote" aria-live="polite"></p>
         <h3 style="margin-top:20px">Import past observations (CSV)</h3>
         <p style="margin-top:0">Bring in observations you kept somewhere else. The first row of the file names the columns, using these names: <span class="mono">object, date, local_time, latitude, longitude, seeing_1to5, transparency_1to5, instrument_kind, aperture, telescope_name, power, description, sketch, company_notes</span>. The Download CSV button on this page makes a file in this format.</p>
         <p class="hint">Only <span class="mono">object</span> is needed: M 13, C 14, NGC 7662 and so on. Dates as 2026-06-14, local time as 22:10 (24-hour, read in this device's time zone), seeing and transparency 1 to 5, instrument_kind <span class="mono">scope</span> or <span class="mono">bino</span>, sketch <span class="mono">yes</span>. Other columns are ignored. Each row becomes an entry and is checked like any other; rows already in your log are skipped.</p>
         <div class="row"><label class="btn" for="csvFile" style="cursor:pointer">Import a CSV</label><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div>
-        <p class="note" id="csvNote"></p>
+        <p class="note" id="csvNote" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -341,14 +352,15 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
     </div>
   </section>
 
+  <button class="btn primary fab" type="button" id="btnFab">+ Log an object</button>
+  </main>
+
   <footer class="foot">
     <p class="free-line">Free for every observer and club.</p>
     <p>Made by Sam at <a href="https://samsbench.com/">samsbench.com</a>. Not made by or affiliated with the Astronomical League. Object lists: the League's Messier, Caldwell and Herschel 400 program lists. Herschel 400: NGC 7814 (website list) and NGC 1750 (manual) both count, as the League's page says.</p>
     <p>This app keeps notes only. It doesn't point a telescope or find objects for you, so it fits the no-GoTo rule.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/">All tools at samsbench.com</a></p></footer>
 </div>
-
-<button class="btn primary fab" type="button" id="btnFab">+ Log an object</button>
 
 <dialog id="dlgLog" aria-labelledby="logTitle">
   <form method="dialog" id="logForm" novalidate>
@@ -357,13 +369,13 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
       <label class="f" for="fObj">Object</label>
       <input type="text" id="fObj" placeholder="M 13, C 14, NGC 7662 or a name" autocomplete="off" spellcheck="false">
       <ul class="sugg" id="sugg" hidden></ul>
-      <p class="hint" id="objInfo"></p>
+      <p class="hint" id="objInfo" aria-live="polite"></p>
       <div class="grid2">
         <div><label class="f" for="fDate">Date</label><input type="date" id="fDate"></div>
         <div><label class="f" for="fTime">Local time</label><input type="time" id="fTime"></div>
       </div>
-      <label class="f">Instrument</label>
-      <div class="seg" id="fKind"><button type="button" data-v="scope" aria-pressed="true">Telescope</button><button type="button" data-v="bino" aria-pressed="false">Binoculars</button></div>
+      <span class="f" id="fKindL">Instrument</span>
+      <div class="seg" id="fKind" role="group" aria-labelledby="fKindL"><button type="button" data-v="scope" aria-pressed="true">Telescope</button><button type="button" data-v="bino" aria-pressed="false">Binoculars</button></div>
       <div class="grid2">
         <div><label class="f" for="fAp" id="fApL">Aperture</label><input type="text" id="fAp" list="apList" placeholder="8 in or 200 mm"></div>
         <div><label class="f" for="fPw">Power</label><input type="text" id="fPw" list="pwList" placeholder="e.g. 120x"><div class="chips" id="pwChips" style="margin-top:6px"></div></div>
@@ -372,8 +384,8 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
       <label class="f" for="fName">Telescope name <span class="opt">(optional)</span></label>
       <input type="text" id="fName" list="nameList" placeholder="e.g. Dob, Orion XT8"><datalist id="nameList"></datalist>
       <div class="grid2">
-        <div><label class="f">Seeing <span class="opt">1 boiling – 5 steady</span></label><div class="seg" id="fSee"></div></div>
-        <div><label class="f">Transparency <span class="opt">1 hazy – 5 clear</span></label><div class="seg" id="fTr"></div></div>
+        <div><span class="f" id="fSeeL">Seeing <span class="opt">1 boiling – 5 steady</span></span><div class="seg" id="fSee" role="group" aria-labelledby="fSeeL"></div></div>
+        <div><span class="f" id="fTrL">Transparency <span class="opt">1 hazy – 5 clear</span></span><div class="seg" id="fTr" role="group" aria-labelledby="fTrL"></div></div>
       </div>
       <label class="f" for="fDesc">What you saw in the eyepiece</label>
       <textarea id="fDesc" maxlength="20000" placeholder="Shape, size, brightness, core, stars resolved, averted vision…"></textarea>
@@ -387,9 +399,9 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
           <div><label class="f" for="fLat">Latitude</label><input type="text" id="fLat" inputmode="decimal" placeholder="35.20"></div>
           <div><label class="f" for="fLon">Longitude</label><input type="text" id="fLon" inputmode="decimal" placeholder="-111.65"></div>
         </div>
-        <div class="row"><button class="btn small" type="button" id="btnGeo">Use my location</button><span class="hint" id="geoNote">West and south are negative, or type 105 W.</span></div>
+        <div class="row"><button class="btn small" type="button" id="btnGeo">Use my location</button><span class="hint" id="geoNote" aria-live="polite">West and south are negative, or type 105 W.</span></div>
       </fieldset>
-      <div id="logCheck"></div>
+      <div id="logCheck" aria-live="polite"></div>
     </div>
     <div class="df"><button class="btn link" type="button" id="btnDelete" hidden>Delete entry</button><span style="flex:1"></span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnSave">Save entry</button></div>
   </form>
@@ -687,11 +699,12 @@ function curProg(){ return PBY.hasOwnProperty(S.prog) ? PBY[S.prog] : PROGS[0]; 
 function renderTabs(){
   $('tabs').innerHTML = PROGS.map(function(p){
     var c = tally(status(p)), n = p.items.length;
-    return '<button class="tab" role="tab" type="button" data-prog="'+p.id+'" aria-selected="'+(p.id===S.prog)+'"><b>'+esc(p.name)+'</b><span>'+(c.done)+' / '+(p.id==='bmes' ? 50 : n)+(c.fix ? ' · '+c.fix+' to fix' : '')+'</span></button>';
+    return '<button class="tab" role="tab" type="button" id="tab-'+p.id+'" aria-controls="board" data-prog="'+p.id+'" aria-selected="'+(p.id===S.prog)+'" tabindex="'+(p.id===S.prog?'0':'-1')+'"><b>'+esc(p.name)+'</b><span>'+(c.done)+' / '+(p.id==='bmes' ? 50 : n)+(c.fix ? ' · '+c.fix+' to fix' : '')+'</span></button>';
   }).join('');
 }
 function renderBoard(){
   var p = curProg(), rows = status(p), c = tally(rows), n = p.items.length;
+  $('board').setAttribute('aria-labelledby', 'tab-' + p.id);
   var logged = c.done + c.fix + c.lock;
   $('counts').innerHTML = '<span><b>'+c.done+'</b>done</span><span><b>'+c.fix+'</b>to fix</span>' + (c.lock ? '<span><b>'+c.lock+'</b>locked</span>' : '') + '<span><b>'+(n - logged)+'</b>not seen</span>';
   var lv = p.levels.filter(function(l){ return c.done < l[0]; })[0];
@@ -788,6 +801,7 @@ function renderRules(){
 function renderAll(){
   var has = S.obs.length > 0;
   $('hero').hidden = has || EXAMPLE;
+  $('appH1').hidden = !$('hero').hidden;
   $('btnFab').hidden = !has && !EXAMPLE;
   $('exBanner').hidden = !EXAMPLE;
   var mine = exMine(), n1 = mine.length===1, cutT = exCut(mine);   /* entries the visitor added to the example (OL-4) */
@@ -1003,7 +1017,7 @@ function printHtml(p){
     + '<h1>' + esc(p.name) + ' Observing Program: observing log</h1>'
     + (who.length ? '<p>' + who.join('<br>') + '</p>' : '')
     + '<p>Printed ' + esc(today()) + '. ' + c.done + ' complete' + (c.fix ? ', ' + c.fix + ' missing a field (marked)' : '') + '. Seeing and transparency on a 1 (poor) to 5 (excellent) scale. UT is worked out from each entry\u2019s local time and time zone' + (zones.length ? ' (' + esc(zones.join(', ')) + ')' : '') + '.</p>'
-    + '<table><thead><tr><th>Object</th><th>Date, local time / UT</th><th>Lat, long</th><th>Seeing / transp.</th><th>Instrument</th><th>Power</th><th>Description</th></tr></thead><tbody>' + body + '</tbody></table>'
+    + '<table><thead><tr><th scope="col">Object</th><th scope="col">Date, local time / UT</th><th scope="col">Lat, long</th><th scope="col">Seeing / transp.</th><th scope="col">Instrument</th><th scope="col">Power</th><th scope="col">Description</th></tr></thead><tbody>' + body + '</tbody></table>'
     + (S.prTodo && notSeen.length ? '<p style="margin-top:8pt">Not yet observed (' + notSeen.length + '): ' + esc(notSeen.join(', ')) + '</p>' : '')
     + '<table style="margin-top:14pt;width:auto"><tr><td style="padding:8pt;min-width:520pt">I made these observations myself, finding each object without GoTo, digital setting circles or a phone app.<br><br>Observer\u2019s signature: ______________________________ &nbsp; Date: ____________</td></tr></table>'
     + (S.prOff ? '<table style="margin-top:8pt;width:auto"><tr><td style="padding:8pt;min-width:520pt">I have reviewed this observing log and the observations meet the requirements of the ' + esc(p.name) + ' Observing Program.<br><br>Reviewed by: ______________________________ &nbsp; Position: ____________________<br><br>Society: ______________________________ &nbsp; Signature: ____________________ &nbsp; Date: ____________</td></tr></table>' : '')
@@ -1169,6 +1183,16 @@ document.addEventListener('click', function(e){
       download('observing-log-backup-' + today() + '.json', JSON.stringify({app:'observing-log', v:1, saved:new Date().toISOString(), obs:S.obs, orph:S.orph, last:S.last, name:S.name, club:S.club}), 'application/json');
       S.backupAt = Date.now(); save(); renderPrint(); track('backup'); $('bkNote').textContent = 'Backup saved to your downloads.'; return;
   }
+});
+$('tabs').addEventListener('keydown', function(e){
+  if(!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+  var ts = Array.prototype.slice.call($('tabs').querySelectorAll('[role="tab"]')), i = ts.indexOf(document.activeElement);
+  if(i < 0) return;
+  e.preventDefault();
+  var next = e.key==='Home' ? 0 : e.key==='End' ? ts.length - 1 : (i + (e.key==='ArrowRight' ? 1 : -1) + ts.length) % ts.length;
+  ts[next].click();
+  var focusBtn = $('tabs').querySelector('[data-prog="' + S.prog + '"]');
+  if(focusBtn) focusBtn.focus();
 });
 $('logForm').addEventListener('submit', function(e){ e.preventDefault(); saveEntry(); });
 $('logForm').addEventListener('input', function(){ if(!EXAMPLE && !U_DONE['u-start']) uOwn(); });   // 12-06 unified funnel: typing their own entry
