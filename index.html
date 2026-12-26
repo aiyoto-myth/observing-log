@@ -96,7 +96,17 @@ html[data-night="1"] .tab[aria-selected="true"]{background:#000;color:#FF1A00;bo
 .cell.done{background:var(--done);color:var(--doneTx);border-color:var(--done)}
 .cell.fix{border:2px solid var(--fix);color:var(--fix);background:repeating-linear-gradient(135deg,var(--fixSoft) 0 3px,var(--paper) 3px 6px)}
 .cell.lock{border:1.5px dashed var(--lock);background:var(--bg)}
+.cell.dim{opacity:.2}
+.cell.hit{outline:2px solid var(--focus);outline-offset:-1px}
 .cell:hover{outline:2px solid var(--ink2);outline-offset:0}
+.plate-find{display:flex;gap:6px;align-items:center;margin:0 0 10px}
+.plate-find input{flex:1;min-width:0;min-height:38px;padding:5px 10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:4px;font-size:15px}
+.plate-find input:focus{border-color:var(--ink)}
+.find-hits{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 10px;font-size:14px}
+.find-hits button{border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;padding:3px 9px;min-height:34px;cursor:pointer;font:600 13px var(--mono)}
+html[data-night="1"] .cell.hit{outline:2px solid #FF1A00}
+html[data-night="1"] .plate-find input{border-color:#4A0000;background:#000;color:#D00000}
+html[data-night="1"] .find-hits button{border-color:#A00000;background:#000;color:#FF1A00}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:1px solid var(--rule);background:var(--paper)}
 .legend .l-done{background:var(--done);border-color:var(--done)}
@@ -268,6 +278,8 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <div class="counts" id="counts"></div>
         <p class="goal" id="goal"></p>
         <div class="bar" id="bar"><i></i></div>
+        <div class="plate-find"><input type="search" id="plateFind" placeholder="Find on this list (e.g. M57, NGC 4565, Leo, Galaxy)" aria-label="Find an object on this list" autocomplete="off" spellcheck="false"><button class="btn small" type="button" id="btnFindClear" hidden>Clear</button></div>
+        <div class="find-hits" id="findHits" hidden></div>
         <div class="plate" id="plate"></div>
         <div class="legend"><span><i class="l-done"></i>Done</span><span><i class="l-fix"></i>Logged, missing something</span><span><i></i>Not seen yet</span><span id="lgLock" hidden><i class="l-lock"></i>Logged, unlock to check</span></div>
         <div class="setup" id="setup"></div>
@@ -333,7 +345,7 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
     <p class="free-line">Free for every observer and club.</p>
     <p>Made by Sam at <a href="https://samsbench.com/">samsbench.com</a>. Not made by or affiliated with the Astronomical League. Object lists: the League's Messier, Caldwell and Herschel 400 program lists. Herschel 400: NGC 7814 (website list) and NGC 1750 (manual) both count, as the League's page says.</p>
     <p>This app keeps notes only. It doesn't point a telescope or find objects for you, so it fits the no-GoTo rule.</p>
-  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
+  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/">All tools at samsbench.com</a></p></footer>
 </div>
 
 <button class="btn primary fab" type="button" id="btnFab">+ Log an object</button>
@@ -687,11 +699,12 @@ function renderBoard(){
   var top = p.levels[p.levels.length-1][0];
   $('bar').innerHTML = '<i style="width:'+Math.min(100, c.done/top*100)+'%"></i>' + p.levels.slice(0,-1).map(function(l){ return '<u style="left:'+(l[0]/top*100)+'%" title="'+esc(l[1])+'"></u>'; }).join('');
   var pl = $('plate'); pl.className = 'plate' + (n > 200 ? ' dense' : '');
-  pl.innerHTML = rows.map(function(r){
+  $('plate').innerHTML = rows.map(function(r){
     var lab = r.it.lab, short = lab.replace(/^NGC /,'');
     var t = lab + (OBJ[r.it.k][5] ? ', ' + OBJ[r.it.k][5] : '') + ': ' + ({done:'done', fix:'logged, missing ' + r.miss.map(function(x){ return missText(p,x).replace(/^no /,''); }).join(', '), todo:'not seen yet', lock:'logged, unlock to check'})[r.st];
     return '<button type="button" class="cell '+r.st+'" data-k="'+esc(r.it.k)+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(n > 200 ? '' : esc(short))+'</button>';
   }).join('');
+  applyPlateFilter(p, rows);
   $('lgLock').hidden = !c.lock;
   // fix list
   var fx = rows.filter(function(r){ return r.st==='fix'; });
@@ -724,7 +737,39 @@ function renderBoard(){
   if(ll.g && (ll.g.ap || ll.g.name)) parts.push('<span>'+esc([ll.g.ap, ll.g.kind==='bino' ? 'binoculars' : '', ll.g.name].filter(Boolean).join(' '))+'</span>');
   if(ll.see) parts.push('<span>seeing '+ll.see+'/5</span>');
   if(ll.tr) parts.push('<span>transparency '+ll.tr+'/5</span>');
-  $('setup').innerHTML = parts.length ? '<b>Next entry starts with</b>' + parts.join('') + '<button class="btn link" type="button" id="btnSetup">Change</button>' : '';
+  $('setup').innerHTML = parts.length ? '<b>Next entry starts with</b>' + parts.join('') + '<button class="btn link" type="button" id="btnSetup">Change</button>'
+    : (!S.obs.length && !EXAMPLE ? '<button class="btn small primary" type="button" id="btnSetupLog">Log first object</button><button class="btn small" type="button" id="btnSetupEx">Load example log</button>' : '');
+}
+var PLATE_Q = '';
+function plateMatches(row, q){
+  var o = OBJ[row.it.k] || [], hay = [row.it.lab, row.it.k, row.it.alias || '', o[0] || '', o[1] || '', o[5] || ''].concat(LABELS[row.it.k] || []).concat(FIND[row.it.k] || []).join(' ').toLowerCase();
+  var qs = q.replace(/\s+/g, '');
+  return hay.indexOf(q) >= 0 || hay.replace(/\s+/g, '').indexOf(qs) >= 0;
+}
+function applyPlateFilter(p, rows){
+  var q = PLATE_Q.trim().toLowerCase(), clr = $('btnFindClear'), hits = $('findHits');
+  if(!clr || !hits) return;
+  clr.hidden = !q;
+  var cells = $('plate').querySelectorAll('button.cell');
+  if(!q){
+    Array.prototype.forEach.call(cells, function(c){ c.classList.remove('dim','hit'); });
+    hits.hidden = true; hits.innerHTML = ''; return;
+  }
+  var matched = [];
+  rows.forEach(function(r, idx){
+    var ok = plateMatches(r, q), el = cells[idx];
+    if(el){ el.classList.toggle('dim', !ok); el.classList.toggle('hit', ok); }
+    if(ok) matched.push(r);
+  });
+  hits.hidden = false;
+  if(!matched.length){
+    hits.innerHTML = '<span class="hint">No match on ' + esc(p.name) + '.</span>';
+  } else {
+    hits.innerHTML = matched.slice(0, 8).map(function(r){
+      var o = OBJ[r.it.k];
+      return '<button type="button" data-k="' + esc(r.it.k) + '">' + esc(r.it.lab) + (o[5] ? ' · ' + esc(o[5]) : ' · ' + esc(o[1])) + '</button>';
+    }).join('') + (matched.length > 8 ? '<span class="hint">(' + matched.length + ' matches highlighted below)</span>' : '');
+  }
 }
 function renderPrint(){
   var sel = $('prProg'), v = sel.value || S.prog;
@@ -833,13 +878,13 @@ function coordText(lat, lon){ return Math.abs(lat).toFixed(2) + '° ' + (lat < 0
 function readForm(){
   var lat = parseCoord($('fLat').value, 'lat'), lon = parseCoord($('fLon').value, 'lon');
   if(lat!==lat) lat = null; if(lon!==lon) lon = null;
-  var ap = $('fAp').value.trim(), nm = $('fName').value.trim();
-  return {k:PICK, date:$('fDate').value, time:$('fTime').value, lat:lat, lon:lon, see:SEE||0, tr:TR||0,
+  var ap = $('fAp').value.trim(), nm = $('fName').value.trim(), k = PICK || objFromText($('fObj').value);
+  return {k:k, date:$('fDate').value, time:$('fTime').value, lat:lat, lon:lon, see:SEE||0, tr:TR||0,
     g:{kind:KIND, ap:ap, name:nm}, pw:$('fPw').value.trim(), d:$('fDesc').value.trim(), sk:$('fSk').checked, w:$('fWith').value.trim()};
 }
 function liveCheck(){
-  var box = $('logCheck'); if(!PICK){ box.innerHTML = ''; return; }
-  var o = readForm(), out = [], okL = [];
+  var box = $('logCheck'), o = readForm(); if(!o.k){ box.innerHTML = ''; return; }
+  var out = [], okL = [];
   PROGS.forEach(function(p){
     if(!onList(p, o.k)) return;
     if(!eligible(p, o)) return;
@@ -886,6 +931,7 @@ function search(q){
   return out.slice(0, 8).map(function(x){ return x[1]; });
 }
 function saveEntry(){
+  if(!PICK){ var exact = objFromText($('fObj').value); if(exact) pickObj(exact); }
   if(!PICK){ $('fObj').focus(); $('objInfo').textContent = 'Pick an object from the list first.'; return false; }
   var pl = parseCoord($('fLat').value, 'lat'), pn = parseCoord($('fLon').value, 'lon');
   if(pl!==pl || pn!==pn){ liveCheck(); (pl!==pl ? $('fLat') : $('fLon')).focus(); return false; }
@@ -952,7 +998,7 @@ function printHtml(p){
     S.sendTo==='society' ? 'Send the certificate to: my society\u2019s awards coordinator' : (S.addr ? 'Send the certificate to: me, at the address above' : '')].filter(Boolean);
   LAST_LOCK = lockN;
   var zones = []; rows.forEach(function(r){ if(r.best && r.best.zone && zones.indexOf(r.best.zone) < 0) zones.push(r.best.zone); });
-  var head = (p.name + ' Observing Program' + (S.name ? ' \u2014 ' + S.name : '')).replace(/["\\\n]/g, ' ');
+  var head = (p.name + ' Observing Program' + (S.name ? ' \u2014 ' + S.name : '')).replace(/["\\\r\n<>{}]/g, ' ');
   return '<style>@page{@top-left{content:"' + head + '";font:8pt Georgia,serif}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Georgia,serif}}</style>'
     + '<h1>' + esc(p.name) + ' Observing Program: observing log</h1>'
     + (who.length ? '<p>' + who.join('<br>') + '</p>' : '')
@@ -1079,12 +1125,13 @@ document.addEventListener('click', function(e){
   if(b.parentNode && b.parentNode.id==='fKind'){ setKind(b.dataset.v); $('fAp').dispatchEvent(new Event('input')); liveCheck(); return; }
   switch(b.id){
     case 'btnNight': setNight(!NIGHT, true); if(NIGHT) trackOnce('night-on'); return;
-    case 'btnStart': case 'btnFab': openLog(''); return;
+    case 'btnStart': case 'btnFab': case 'btnSetupLog': openLog(''); return;
     case 'btnEarlier': openLog('', null, true); return;
     case 'btnExKeep': keepExample(); return;
     case 'btnSetup': openLog(''); return;
     case 'btnLogThis': closeDlg($('dlgObj')); openLog(OPEN_K); return;
-    case 'btnExample': EXAMPLE = true; S = exampleState(); S.prog = 'mes'; track('example'); renderAll(); window.scrollTo(0,0); say('Example log loaded'); return;
+    case 'btnExample': case 'btnSetupEx': EXAMPLE = true; S = exampleState(); S.prog = 'mes'; track('example'); renderAll(); window.scrollTo(0,0); say('Example log loaded'); return;
+    case 'btnFindClear': PLATE_Q = ''; $('plateFind').value = ''; applyPlateFilter(curProg(), status(curProg())); $('plateFind').focus(); return;
     case 'btnExOff': EXAMPLE = false; mergeDisk(REAL); S = REAL; renderAll(); window.scrollTo(0,0); return;
     case 'btnDelete':
       if(!EDIT) return;
@@ -1105,6 +1152,7 @@ document.addEventListener('click', function(e){
       var p = PBY[$('prProg').value] || curProg();
       var rows = status(p);
       if(!rows.some(function(r){ return r.best; })){ $('prNote').textContent = 'Nothing logged on ' + p.name + ' yet.'; return; }
+      if(S.prDone && !rows.some(function(r){ return r.best && r.st!=='fix'; })){ $('prNote').textContent = 'Every entry on ' + p.name + ' is still missing a field. Uncheck "Leave out entries still missing something" or fix them first.'; return; }
       $('printArea').innerHTML = printHtml(p);
       $('prNote').textContent = '';
       if(!EXAMPLE) track('print');
@@ -1113,7 +1161,9 @@ document.addEventListener('click', function(e){
     }
     case 'btnCsv':
       if(!S.obs.length){ $('prNote').textContent = 'Nothing logged yet.'; return; }
-      download('observing-log.csv', '﻿' + csvAll(), 'text/csv'); if(!EXAMPLE) track('csv'); if(!EXAMPLE) uTrack('u-export'); return;
+      download('observing-log.csv', '﻿' + csvAll(), 'text/csv');
+      $('prNote').textContent = 'CSV downloaded (' + S.obs.length + (S.obs.length===1 ? ' entry).' : ' entries).');
+      if(!EXAMPLE) track('csv'); if(!EXAMPLE) uTrack('u-export'); return;
     case 'btnBackup': case 'btnBackup2': case 'btnBackup3':
       if(EXAMPLE){ $('bkNote').textContent = 'This is the example log. Clear it first to back up your own.'; return; }
       download('observing-log-backup-' + today() + '.json', JSON.stringify({app:'observing-log', v:1, saved:new Date().toISOString(), obs:S.obs, orph:S.orph, last:S.last, name:S.name, club:S.club}), 'application/json');
@@ -1140,6 +1190,11 @@ $('fObj').addEventListener('input', function(){
   liveCheck();
 });
 $('fObj').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var f = $('sugg').querySelector('button'); if(f) f.click(); } });
+$('plateFind').addEventListener('input', function(){ PLATE_Q = this.value; applyPlateFilter(curProg(), status(curProg())); });
+$('plateFind').addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); var f = $('findHits').querySelector('button[data-k]'); if(f) f.click(); }
+  else if(e.key==='Escape' && PLATE_Q){ e.preventDefault(); PLATE_Q = ''; this.value = ''; applyPlateFilter(curProg(), status(curProg())); }
+});
 $('prProg').addEventListener('change', function(){ $('prNote').textContent = ''; });
 [['prName','name'],['prClub','club'],['prAddr','addr'],['prEmail','email'],['prPhone','phone'],['prSend','sendTo']].forEach(function(f){
   $(f[0]).addEventListener(f[0]==='prSend' ? 'change' : 'input', function(){ S[f[1]] = this.value.slice(0, 400); save(); });
