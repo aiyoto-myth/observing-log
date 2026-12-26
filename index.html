@@ -99,7 +99,8 @@ html[data-night="1"] .tab[aria-selected="true"]{background:#000;color:#FF0000;bo
 .cell.done{background:var(--done);color:var(--doneTx);border-color:var(--done)}
 .cell.fix{border:2px solid var(--fix);color:var(--fix);background:repeating-linear-gradient(135deg,var(--fixSoft) 0 3px,var(--paper) 3px 6px)}
 .cell.lock{border:1.5px dashed var(--lock);background:var(--bg)}
-.cell.dim{background:var(--bg);border-style:dotted}
+.cell.dim{background:var(--bg);color:var(--ink2);border-color:var(--rule);border-style:dotted}
+html[data-night="1"] .cell.dim{background:#000;color:#EE0000;border-color:#550000}
 .cell.hit{outline:2px solid var(--focus);outline-offset:-1px}
 .cell:hover{outline:2px solid var(--ink2);outline-offset:0}
 .plate-find{display:flex;gap:6px;align-items:center;margin:0 0 10px}
@@ -292,7 +293,7 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
         <div class="plate-find"><input type="search" id="plateFind" placeholder="Find on this list (e.g. M57, NGC 4565, Leo, Galaxy)" aria-label="Find an object on this list" autocomplete="off" spellcheck="false"><button class="btn small" type="button" id="btnFindClear" hidden>Clear</button></div>
         <div class="find-hits" id="findHits" aria-live="polite" hidden></div>
         <div class="plate" id="plate"></div>
-        <div class="legend"><span><i class="l-done"></i>Done</span><span><i class="l-fix"></i>Logged, missing something</span><span><i></i>Not seen yet</span><span id="lgLock" hidden><i class="l-lock"></i>Logged, unlock to check</span></div>
+        <div class="legend"><span><i class="l-done"></i>Done</span><span><i class="l-fix"></i>Logged, missing something</span><span><i></i>Not seen yet</span></div>
         <div class="setup" id="setup"></div>
       </div>
       <div class="side">
@@ -359,7 +360,7 @@ html[data-night="1"] .banner{background:var(--done);color:var(--doneTx)}
     <p class="free-line">Free for every observer and club.</p>
     <p>Made by Sam at <a href="https://samsbench.com/">samsbench.com</a>. Not made by or affiliated with the Astronomical League. Object lists: the League's Messier, Caldwell and Herschel 400 program lists. Herschel 400: NGC 7814 (website list) and NGC 1750 (manual) both count, as the League's page says.</p>
     <p>This app keeps notes only. It doesn't point a telescope or find objects for you, so it fits the no-GoTo rule.</p>
-  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/">All tools at samsbench.com</a></p></footer>
+  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or feedback: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/">All tools at samsbench.com</a></p></footer>
 </div>
 
 <dialog id="dlgLog" aria-labelledby="logTitle">
@@ -714,11 +715,10 @@ function renderBoard(){
   var pl = $('plate'); pl.className = 'plate' + (n > 200 ? ' dense' : '');
   $('plate').innerHTML = rows.map(function(r){
     var lab = r.it.lab, short = lab.replace(/^NGC /,'');
-    var t = lab + (OBJ[r.it.k][5] ? ', ' + OBJ[r.it.k][5] : '') + ': ' + ({done:'done', fix:'logged, missing ' + r.miss.map(function(x){ return missText(p,x).replace(/^no /,''); }).join(', '), todo:'not seen yet', lock:'logged, unlock to check'})[r.st];
+    var t = lab + (OBJ[r.it.k][5] ? ', ' + OBJ[r.it.k][5] : '') + ': ' + ({done:'done', fix:'logged, missing ' + r.miss.map(function(x){ return missText(p,x).replace(/^no /,''); }).join(', '), todo:'not seen yet'})[r.st];
     return '<button type="button" class="cell '+r.st+'" data-k="'+esc(r.it.k)+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(n > 200 ? '' : esc(short))+'</button>';
   }).join('');
   applyPlateFilter(p, rows);
-  $('lgLock').hidden = !c.lock;
   // fix list
   var fx = rows.filter(function(r){ return r.st==='fix'; });
   $('fixList').innerHTML = fx.length ? fx.map(function(r){
@@ -1097,7 +1097,7 @@ function exCut(list){   /* every name exStrip would leave out of these entries, 
 }
 function keepExample(){
   var mine = exMine(); if(!mine.length) return;
-  EXAMPLE = false; mergeDisk(REAL); S = REAL;
+  EXAMPLE = false; PLATE_Q = ''; if($('plateFind')) $('plateFind').value = ''; mergeDisk(REAL); S = REAL;
   var now = Date.now(), z = myZone(), cut = 0, kept = [], evs = [];
   mine.forEach(function(o, i){
     var c = JSON.parse(JSON.stringify(o)); if(exStrip(c).length) cut++;
@@ -1146,7 +1146,7 @@ document.addEventListener('click', function(e){
     case 'btnLogThis': closeDlg($('dlgObj')); openLog(OPEN_K); return;
     case 'btnExample': case 'btnSetupEx': EXAMPLE = true; S = exampleState(); S.prog = 'mes'; track('example'); renderAll(); window.scrollTo(0,0); say('Example log loaded'); return;
     case 'btnFindClear': PLATE_Q = ''; $('plateFind').value = ''; applyPlateFilter(curProg(), status(curProg())); $('plateFind').focus(); return;
-    case 'btnExOff': EXAMPLE = false; mergeDisk(REAL); S = REAL; renderAll(); window.scrollTo(0,0); return;
+    case 'btnExOff': EXAMPLE = false; PLATE_Q = ''; if($('plateFind')) $('plateFind').value = ''; mergeDisk(REAL); S = REAL; renderAll(); window.scrollTo(0,0); return;
     case 'btnDelete':
       if(!EDIT) return;
       if(b.dataset.armed!=='1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(function(){ b.dataset.armed = ''; b.textContent = 'Delete entry'; }, 4000); return; }
@@ -1159,7 +1159,7 @@ document.addEventListener('click', function(e){
       $('geoNote').textContent = 'Finding you…';
       navigator.geolocation.getCurrentPosition(function(pos){
         $('fLat').value = pos.coords.latitude.toFixed(2); $('fLon').value = pos.coords.longitude.toFixed(2);
-        liveCheck(); $('geoNote').textContent += ' (from your device, rounded to about 1 km)';
+        liveCheck(); $('geoNote').textContent = coordText(pos.coords.latitude, pos.coords.longitude) + ' (from your device, rounded to about 1 km)';
       }, function(){ $('geoNote').textContent = 'Couldn’t get your location. Type it in: west and south are negative.'; }, {timeout:15000, maximumAge:600000});
       return;
     case 'btnPrint': {
@@ -1167,6 +1167,7 @@ document.addEventListener('click', function(e){
       var rows = status(p);
       if(!rows.some(function(r){ return r.best; })){ $('prNote').textContent = 'Nothing logged on ' + p.name + ' yet.'; return; }
       if(S.prDone && !rows.some(function(r){ return r.best && r.st!=='fix'; })){ $('prNote').textContent = 'Every entry on ' + p.name + ' is still missing a field. Uncheck "Leave out entries still missing something" or fix them first.'; return; }
+      PRINT_READY = true;
       $('printArea').innerHTML = printHtml(p);
       $('prNote').textContent = '';
       if(!EXAMPLE) track('print');
@@ -1344,6 +1345,15 @@ function setNight(on, keep){
   $('btnNight').setAttribute('aria-pressed', String(on)); $('btnNight').textContent = on ? 'Day colors' : 'Red light';
   var m = document.querySelector('meta[name=theme-color]'); if(m) m.content = on ? '#000000' : '#EEE8DA';
 }
+
+var PRINT_READY = false;
+window.addEventListener('beforeprint', function(){
+  if(PRINT_READY) return;
+  var p = ($('prProg') && PBY[$('prProg').value]) || curProg();
+  var rows = status(p);
+  $('printArea').innerHTML = rows.some(function(r){ return r.best; }) ? printHtml(p) : '<h1>' + esc(p.name) + ' Observing Program</h1><p>No observations logged on this list yet.</p>';
+});
+window.addEventListener('afterprint', function(){ PRINT_READY = false; });
 
 window.__olog = {altitude:altitude, lstHours:lstHours, search:search, missing:missing, PBY:PBY, fmtUT:fmtUT, parseCoord:parseCoord, csvCell:csvCell, onList:onList, sunAltitude:function(){ return sunAltitude.apply(null, arguments); }};   // read-only hooks for tests/test_app.py
 window.__ologU = {pending: function(){ return UQ.length + (UQB ? 1 : 0); }};   // 12-06: for tests/test_funnel_u.py
